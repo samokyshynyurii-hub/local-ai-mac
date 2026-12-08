@@ -1,0 +1,343 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Local AI — Довідка</title>
+<style>
+:root{--bg:#f7f7f8;--card:#fff;--text:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--accent:#5b5bd6;--code:#f0f0f3;--warn:#b25000}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#1f1f22;--text:#ededef;--muted:#9b9ba1;--line:#2e2e33;--accent:#8b8bff;--code:#2a2a2f;--warn:#ffa057}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 -apple-system,BlinkMacSystemFont,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:27px;margin:0 0 4px}.lead{color:var(--muted);margin:0 0 20px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+nav a{font-size:13px;color:var(--accent);text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px;scroll-margin-top:70px}
+h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:16px 0 6px}p{margin:6px 0}ul,ol{margin:6px 0;padding-left:22px}li{margin:4px 0}
+.ex{display:inline-block;background:var(--code);border-radius:8px;padding:3px 10px;margin:3px 4px 3px 0;font-size:14px}
+.exs{margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:12px}tr:last-child td{border:0}
+kbd{font:12px ui-monospace,Menlo,monospace;background:var(--code);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px}
+.muted{color:var(--muted)}.warn{color:var(--warn)}
+.tip{border-left:3px solid var(--accent);padding:6px 12px;margin:10px 0;background:var(--code);border-radius:0 8px 8px 0}
+[data-l]{display:none}
+</style></head><body><div class="wrap">
+
+<!-- ======================= УКРАЇНСЬКА ======================= -->
+<div data-l="uk">
+<h1>Як користуватися Local AI</h1>
+<p class="lead">Ваш власний штучний інтелект на цьому Mac. Усі моделі працюють локально й безкоштовно. В інтернет іде лише 🌐 Вебпошук — і тільки коли ви його вмикаєте.</p>
+<nav><a href="#u-cheat"><b>📋 Шпаргалка</b></a><a href="#u-start">Перші кроки</a><a href="#u-buttons">Кнопки</a><a href="#u-models">Моделі</a><a href="#u-chat">Текст</a><a href="#u-code">Код</a><a href="#u-photo">Фото</a><a href="#u-draw">Малювання</a><a href="#u-web">Інтернет</a><a href="#u-docs">Документи</a><a href="#u-voice">Голос</a><a href="#u-memory">Пам'ять</a><a href="#u-agent">Агент</a><a href="#u-chats">Чати</a><a href="#u-files">Файли</a><a href="#u-stats">Статистика</a><a href="#u-lang">Мова</a><a href="#u-move">Перенесення</a><a href="#u-tips">Поради</a><a href="#u-faq">Якщо щось не так</a></nav>
+
+<section id="u-cheat"><h2>📋 Шпаргалка: що писати</h2>
+<p class="muted">Усе пишеться у звичайному чаті з моделлю <b>🤖 Auto</b> — вона сама розбирається, кому передати.</p>
+
+<h3>💬 Звичайне</h3>
+<table><tr><th>Хочу</th><th>Пишу</th></tr>
+<tr><td>Питання, лист, переклад</td><td>просто текстом</td></tr>
+<tr><td>Подумати довше й ретельніше</td><td><span class="ex">подумай: …</span></td></tr>
+<tr><td>Свіжа інформація з інтернету</td><td>увімкнути <b>🌐</b> під полем вводу + питання</td></tr>
+<tr><td>Відповідь за моїми документами</td><td>прикріпити файл <b>+</b> або набрати <b>#</b> і вибрати базу знань</td></tr></table>
+
+<h3>🎨 Малюнки й фото</h3>
+<table><tr><th>Хочу</th><th>Пишу</th></tr>
+<tr><td>Намалювати з нуля</td><td><span class="ex">намалюй кота-космонавта</span> → на питання відповісти <b>1</b> (швидко, ~1 хв) або <b>2</b> (якісно, ~3–5 хв). Одразу якісно: <span class="ex">намалюй … якісно</span></td></tr>
+<tr><td>Що на фото</td><td>прикріпити фото + <span class="ex">що на фото?</span></td></tr>
+<tr><td>Змінити фото чи малюнок</td><td><span class="ex">додай веселку</span> <span class="ex">зроби вечір</span> <span class="ex">заміни фон на море</span></td></tr>
+<tr><td>Прибрати фон</td><td><span class="ex">прибери фон</span></td></tr>
+<tr><td>Збільшити / покращити</td><td><span class="ex">збільш у 2 рази</span> <span class="ex">збільш у 4 рази</span></td></tr></table>
+
+<h3>👨‍💻 Pi робить сам (файли, програми, ігри)</h3>
+<table><tr><th>Хочу</th><th>Пишу</th></tr>
+<tr><td>Маленьке завдання</td><td><span class="ex">зроби сам файл notes.txt з …</span> <span class="ex">напиши сам скрипт, що …</span></td></tr>
+<tr><td>Гру / програму / сайт одразу</td><td><span class="ex">створи гру змійка з меню й рекордами</span> <span class="ex">Зроби все відразу: …</span> — 🏗 автопілот: Gemma пише план, Pi робить крок за кроком і перевіряє</td></tr>
+<tr><td>Спершу обговорити план</td><td><span class="ex">допоможи скласти план гри …</span> → поправити план → <span class="ex">передай pi</span></td></tr>
+<tr><td>За готовим планом</td><td><span class="ex">виконай всі кроки з base_game/ЗАВДАННЯ.md</span></td></tr>
+<tr><td>Продовжити, якщо зупинилось</td><td><span class="ex">продовжуй по плану</span> — у ТОМУ Ж чаті</td></tr>
+<tr><td>Де результат</td><td><b>File → Projects → папка проєкту</b>; гра запускається подвійним кліком по <b>Запустити.command</b></td></tr></table>
+<div class="tip">Великий проєкт — це години роботи. Не закривайте вікно Local AI (можна згорнути або закрити кришку на зарядці). Хід роботи видно під повідомленням: «🏗 Крок 3/9 · спроба 1 · …».</div>
+
+<h3>🖥 Керування комп'ютером</h3>
+<p><span class="ex">відкрий Chrome і знайди погоду в Києві</span> <span class="ex">відкрий Finder і створи папку Звіти</span> — модель сама клацає й друкує. Зупинити — мишку в лівий верхній кут екрана.</p>
+
+<h3>🎙 Голос</h3>
+<table><tr><td>Диктувати замість друку</td><td>кнопка <b>Диктування</b> або <kbd>⌘</kbd><kbd>D</kbd>; сказати <b>«кінець»</b> — повідомлення надішлеться</td></tr>
+<tr><td>Прочитати відповідь уголос</td><td>🔊 під відповіддю</td></tr></table>
+
+<h3>✈️ Telegram-бот</h3>
+<table><tr><th>Хочу</th><th>Пишу боту</th></tr>
+<tr><td>Питання</td><td>текстом або <b>голосовим</b> (на голосове відповідає голосом)</td></tr>
+<tr><td>Що на фото</td><td>надіслати фото з підписом</td></tr>
+<tr><td>Намалювати</td><td><span class="ex">намалюй …</span> або <b>/draw …</b></td></tr>
+<tr><td>Змінити намальоване</td><td><span class="ex">додай капелюх</span> <span class="ex">зроби фон темнішим</span></td></tr>
+<tr><td>Мої малюнки</td><td><span class="ex">покажи мої малюнки</span> або <b>/photos</b>; власник: <span class="ex">покажи всі малюнки</span></td></tr>
+<tr><td>Голос: авто / завжди / ні</td><td><b>/voice</b></td></tr>
+<tr><td>Почати розмову заново · стан</td><td><b>/new</b> · <b>/status</b></td></tr>
+<tr><td>У групі</td><td>згадати <b>@ім’я_вашого_бота</b> або відповісти на його повідомлення</td></tr></table>
+<p>Хто й що пише боту — кнопка <b>✈️ Telegram</b> на панелі кнопок або вгорі справа у вікні Local AI (клацання поза панеллю або <kbd>Esc</kbd> — згорнути). Там же, у розділі <b>⚙️ Боти й дозволені люди</b>: підключити бота (токен від @BotFather), кілька ботів, власник і дозволені Telegram ID. Якщо бот не підключений або токен перестав працювати — кнопка підсвітиться.</p>
+
+<h3>📁 Де що лежить</h3>
+<table><tr><td>Малюнки й змінені фото</td><td><b>File</b> (кнопка «Файли»)</td></tr>
+<tr><td>Проєкти й ігри від Pi</td><td><b>File → Projects</b></td></tr>
+<tr><td>Малюнки з Telegram</td><td><b>File → Telegram</b> (не більше 2 ГБ, старі видаляються самі)</td></tr>
+<tr><td>Фонова робота (текстури, спрайти, перевірки)</td><td>у чатах — папка <b>🛠 Фонова робота</b></td></tr>
+<tr><td>Робота із закритою кришкою на зарядці</td><td><b>Read Me → Lid closed — enable / disable</b></td></tr></table>
+</section>
+
+
+<section id="u-start"><h2>🚀 Перші кроки</h2>
+<ol><li>Двічі клацніть <b>Local AI</b> на робочому столі. З'явиться екран «Запускаю…» — за 10–15 секунд відкриється чат.</li>
+<li>Унизу — поле вводу. Напишіть питання і натисніть <kbd>Enter</kbd> (новий рядок — <kbd>Shift</kbd>+<kbd>Enter</kbd>).</li>
+<li>Угорі над полем має бути вибрана модель <b>🤖 Auto</b> — вона сама вирішує, хто відповідатиме.</li>
+<li>Над відповіддю видно, що вибрав Auto: <span class="ex">💬 чат → gemma4</span> <span class="ex">💻 код → qwen3.5</span> <span class="ex">🎨 FLUX.2: малюю… 45 с</span></li>
+<li>Закінчили — закрийте вікно червоним хрестиком. Програма вивантажить моделі й звільнить пам'ять (кілька секунд).</li></ol>
+<div class="tip">Перша відповідь після запуску чи після зміни моделі — 5–10 с (модель завантажується в пам'ять). Далі — швидше.</div></section>
+
+<section id="u-buttons"><h2>🔘 Кнопки на панелі вгорі вікна</h2>
+<table><tr><th>Кнопка</th><th>Що робить</th></tr>
+<tr><td>❓ <b>Довідка</b></td><td>Ця сторінка.</td></tr>
+<tr><td>📊 <b>Статистика</b></td><td>Скільки запитів і токенів за дні / місяці / роки і скільки б це коштувало в хмарі.</td></tr>
+<tr><td>🩺 <b>Діагностика</b></td><td>Перевіряє все (сервіси, моделі, пам'ять, диск, приватність, копії) і сама виправляє типові збої.</td></tr>
+<tr><td>📁 <b>Файли</b></td><td>Відкриває папку <b>Local AI/File</b> з усіма результатами.</td></tr>
+<tr><td>⬇️ <b>Оновити</b></td><td>Оновлення Local AI: показує, що нового, питає дозволу, робить резервну копію і сам повертає як було, якщо щось зламається.</td></tr>
+<tr><td>🔄 <b>Перезавантажити</b></td><td>Перезавантажує сторінку чату, якщо щось «зависло».</td></tr></table>
+<p class="muted">Ліва панель чату: <b>Новий чат</b>, <b>Пошук</b> по чатах, <b>Примітки</b>, <b>Робочий простір</b> (Знання), список ваших розмов. Аватар унизу — Налаштування.</p></section>
+
+<section id="u-models"><h2>🤖 Моделі — кого обрати</h2>
+<table><tr><th>Модель</th><th>Коли</th><th>Швидкість</th></tr>
+<tr><td><b>🤖 Auto</b></td><td><b>Майже завжди.</b> Сам направляє: текст → Gemma, код → Qwen, фото → опис або редагування, «намалюй» → FLUX.</td><td>—</td></tr>
+<tr><td><b>🧠 Агент</b></td><td>Завдання з кількох частин: «знайди… порахуй… напиши…».</td><td>1–5 хв</td></tr>
+<tr><td><b>👨‍💻 Розробник (Pi)</b></td><td>Сам створює файли й програми, запускає й виправляє код. Записує <b>тільки</b> в «Local AI/File» (результат — у File/Projects).</td><td>1–10 хв</td></tr>
+<tr><td>💬 Gemma 4</td><td>Розмова, тексти, переклад, фото.</td><td>~20 слів/с</td></tr>
+<tr><td>💻 Qwen3.5</td><td>Програмування, формули, скрипти.</td><td>~17 слів/с</td></tr></table>
+<p>Наведіть мишку на модель у списку — з'явиться <b>ⓘ</b> з описом. Модель можна змінити посеред розмови: нова бачить усе, що було раніше.</p></section>
+
+<section id="u-chat"><h2>💬 Текст: питання, листи, переклад</h2>
+<div class="exs"><span class="ex">Поясни простими словами, що таке інфляція</span><span class="ex">Напиши ввічливий лист орендодавцю про ремонт крана</span><span class="ex">Переклади англійською: …</span><span class="ex">Скороти цей текст до 5 пунктів: …</span><span class="ex">Перевір орфографію: …</span><span class="ex">Придумай 10 назв для кав'ярні</span></div>
+<ul><li>Під відповіддю: 📋 копіювати, ↻ згенерувати інакше, ✏️ відредагувати своє питання.</li>
+<li>Напишіть <b>«подумай»</b> або <b>«крок за кроком»</b> — модель міркуватиме ретельніше (довше).</li>
+<li>Уточнюйте в тому ж чаті: «коротше», «офіційніше», «додай приклад» — модель пам'ятає розмову.</li></ul></section>
+
+<section id="u-code"><h2>💻 Код, формули, таблиці</h2>
+<div class="exs"><span class="ex">Напиши скрипт на Python, який перейменує всі фото в папці за датою</span><span class="ex">Формула Excel: сума, якщо в стовпці B «оплачено»</span><span class="ex">Чому ця помилка? (вставте текст помилки)</span></div>
+<ul><li>Можна додати скріншот помилки через <b>+</b>.</li><li>Код у відповіді — у рамці з кнопкою копіювання.</li></ul></section>
+
+<section id="u-photo"><h2>🖼 Фото: описати, змінити, прибрати фон, збільшити</h2>
+<p>Додайте фото кнопкою <b>+</b> біля поля вводу або просто перетягніть його у вікно. Підходять JPG, PNG, WebP, AVIF і фото з iPhone (HEIC).</p>
+<div class="tip">Перед малюванням чи зміною фото Local AI спитає: <b>1 — швидко</b> (~1–2 хв, FLUX.2) чи <b>2 — якісно</b> (~3–6 хв, FLUX.3). Відповідайте «1», «2», «швидко» або «якісно». Щоб не питав — одразу допишіть «швидко» чи «якісно» до запиту.</div>
+<table><tr><th>Що треба</th><th>Що написати</th><th>Час</th></tr>
+<tr><td>Описати / прочитати текст</td><td><span class="ex">Що на фото?</span> <span class="ex">Перепиши текст з картинки</span></td><td>~10 с</td></tr>
+<tr><td>Змінити щось</td><td><span class="ex">Заміни машину на карету</span> <span class="ex">Зроби зиму</span> <span class="ex">А якби тут був дощ?</span></td><td>швидко ~2 хв<br>якісно 5–6 хв</td></tr>
+<tr><td>Прибрати фон</td><td><span class="ex">Прибери фон</span> → PNG з прозорим фоном</td><td>~10 с</td></tr>
+<tr><td>Збільшити / підтягнути різкість</td><td><span class="ex">Збільш фото</span> (у 2 рази) <span class="ex">Збільш у 4 рази</span></td><td>~10 с</td></tr></table>
+<ul><li>Результат можна змінювати далі наступним повідомленням, не завантажуючи знову: <span class="ex">а тепер додай сніг</span></li>
+<li>Описуйте <b>кінцевий результат</b>: «прибери машину, на її місці посередині дороги стоїть чоловік у куртці» — працює краще, ніж «заміни на людину».</li>
+<li>Не сподобалось — натисніть ↻ під відповіддю: кожна спроба трохи інша.</li></ul></section>
+
+<section id="u-draw"><h2>🖌 Малювання з нуля</h2>
+<div class="exs"><span class="ex">Намалюй рудого кота-космонавта на Місяці, мультяшний стиль</span><span class="ex">Створи фото на документи 2×2, обличчя анфас, білий фон</span><span class="ex">Зроби логотип для кав'ярні «Зерно»</span><span class="ex">Згенеруй шпалери з горами на заході сонця</span></div>
+<ul><li>Швидко ~1 хв, якісно ~3 хв (спитає перед початком). Формат (квадрат / вертикаль / горизонталь) модель обирає сама — або вкажіть: «вертикальне», «широке».</li>
+<li>Вкажіть стиль: <i>фото, акварель, мультфільм, 3D, олівець, мінімалізм</i>.</li>
+<li>Текст на картинці беріть у лапки: «напис "З Днем народження"».</li></ul></section>
+
+<section id="u-web"><h2>🌐 Пошук в інтернеті</h2>
+<ol><li>Біля поля вводу натисніть кнопку <b>Вебпошук</b> (глобус) — вона підсвітиться.</li><li>Запитайте про свіже: <span class="ex">Курс долара НБУ сьогодні</span> <span class="ex">Погода у Львові на вихідні</span> <span class="ex">Останні новини про …</span></li><li>Відповідь — з посиланнями на джерела (≈1 хв).</li></ol>
+<p class="warn">⚠️ Лише в цьому режимі запит іде в інтернет (до пошукових систем). Вимкніть кнопку — і все знову офлайн.</p></section>
+
+<section id="u-docs"><h2>📚 Ваші документи (база знань)</h2>
+<h3>Разово</h3><p>Додайте PDF / Word / txt через <b>+</b> і запитайте: <span class="ex">Коротко: про що цей договір?</span> <span class="ex">Які терміни оплати?</span></p>
+<h3>Постійна база</h3><ol><li>Ліва панель → <b>Робочий простір → Знання → +</b>. Назвіть базу, наприклад «Робота».</li><li>Завантажте туди документи (можна багато).</li><li>У чаті наберіть <b>#</b>, виберіть базу і питайте. Відповідь — за вашими документами з номерами джерел [1].</li></ol></section>
+
+<section id="u-voice"><h2>🎙 Голос</h2>
+<ul><li><b>Озвучити відповідь:</b> кнопка 🔊 під відповіддю — читає голос «Леся» (вбудований у macOS, локально). В англійському режимі — голос Samantha.</li>
+<li><b>Мікрофон</b> біля поля вводу: натисніть, говоріть, натисніть ще раз — текст з'явиться в полі (Whisper, локально, добре розуміє українську). Перший раз macOS попросить дозвіл — «Дозволити».</li>
+<li><b>Аудіофайл</b> (mp3, m4a, wav) можна додати через <b>+</b> — його буде розшифровано.</li>
+<li><b>Захопити аудіо</b> — запис звуку з екрана (наприклад, дзвінок). Потрібен дозвіл: Системні параметри → Конфіденційність → Запис екрана.</li></ul></section>
+
+<section id="u-memory"><h2>🧠 Пам'ять: що Local AI знає про вас</h2>
+<ul><li>Модель сама запам'ятовує стійкі факти з розмов: як вас звати, чим займаєтесь, що любите.</li>
+<li>Можна сказати прямо: <span class="ex">Запам'ятай: я працюю бухгалтером</span></li>
+<li>Переглянути або видалити: аватар ліворуч унизу → <b>Налаштування → Персоналізація → Пам'ять → Керувати</b>. Або запитайте: <span class="ex">Що ти про мене знаєш?</span></li>
+<li>Щодня при запуску робиться <b>резервна копія</b> чатів і пам'яті (зберігаються останні 7).</li></ul></section>
+
+<section id="u-agent"><h2>🧠 Агент — кілька моделей разом</h2>
+<p>Оберіть угорі <b>🧠 Агент</b>. Він складає план і по черзі залучає потрібні моделі: 🌐 пошук → 💻 Qwen (код) → 💬 Gemma (текст) → 🖌 FLUX (картинки). Кожна отримує результати попередньої — нічого не треба переписувати.</p>
+<div class="exs"><span class="ex">Знайди курс євро НБУ і порахуй, скільки буде за 25 000 грн</span><span class="ex">Знайди рецепт борщу, склади список покупок і намалюй тарілку борщу</span></div>
+<p>Під відповіддю — блок <b>«Як працював агент»</b> з усіма кроками.</p></section>
+
+<section id="u-chats"><h2>🗂 Чати</h2>
+<ul><li><b>Новий чат</b> — ліворуч угорі. Нова тема — краще новий чат: моделі точніші.</li>
+<li>Усі розмови — у списку ліворуч. Наведіть на чат → <b>…</b>: перейменувати, закріпити, видалити, експортувати.</li>
+<li><b>Пошук</b> ліворуч шукає по всіх старих чатах.</li></ul></section>
+
+<section id="u-files"><h2>📁 Де результати</h2>
+<p>Усі створені фото, малюнки й завантаження автоматично зберігаються в <b>Local AI/File</b> (кнопка <b>📁 Файли</b>). Назва файлу — дата й тип, наприклад <i>2026-11-17_23-38-52_малюнок.png</i>.</p></section>
+
+<section id="u-stats"><h2>📊 Статистика</h2>
+<p>Кнопка <b>📊 Статистика</b>: скільки запитів, токенів, картинок і часу роботи — за днями, місяцями, роками. Колонка <b>«Було б у хмарі»</b> показує, скільки коштувала б та сама робота в платних хмарних моделях (можна вибрати, з якою порівнювати).</p></section>
+
+<section id="u-lang"><h2>🇺🇦 ⇄ 🇺🇸 Мова</h2>
+<p>Мова змінюється в меню користувача: натисніть своє ім’я <b>внизу ліворуч → 🌐 Мова</b>. Перемикається все: інтерфейс, кнопки, описи моделей, підказки і мову відповідей. Старі чати не змінюються. Зручно, щоб показувати іноземцям.</p></section>
+
+<section id="u-move"><h2>💻 Перенесення на інший Mac</h2>
+<p>Детально — у файлі <b>Read Me/How to move to another Mac.txt</b>. Коротко: скопіюйте всю папку <b>Local AI</b> (~46 ГБ) у домашню теку іншого Mac (Apple Silicon, macOS 13+, 16 ГБ+) і відкрийте <b>Local AI.app</b>. Якщо віддаєте копію іншій людині — на ній запустіть <b>Read Me/Очистити особисті дані.command</b>.</p></section>
+
+<section id="u-tips"><h2>💡 Поради</h2>
+<ul><li>Пишіть конкретно: хто, що, для кого, якого обсягу. «Лист на пів сторінки, офіційний, для банку» краще за «напиши лист».</li>
+<li>Малі локальні моделі можуть помилятися у фактах і датах — для важливого вмикайте 🌐 Вебпошук.</li>
+<li>Поки малюється чи редагується картинка, чат працює повільніше — пам'ять зайнята.</li>
+<li>Довгі розмови сповільнюють модель — для нової теми відкривайте новий чат.</li>
+<li>Не закривайте вікно, поки йде малювання, — роботу буде втрачено.</li></ul></section>
+
+<section id="u-faq"><h2>🛠 Якщо щось не так</h2>
+<table><tr><th>Проблема</th><th>Що зробити</th></tr>
+<tr><td>Будь-що працює не так</td><td>Натисніть <b>🩺 Діагностика</b> — вона перевірить усе і спробує виправити сама.</td></tr>
+<tr><td>Чат не відповідає / білий екран</td><td>Кнопка <b>🔄 Перезавантажити</b>. Не допомогло — закрийте Local AI і відкрийте знову.</td></tr>
+<tr><td>«ComfyUI не запущений» при малюванні</td><td>Закрийте й відкрийте Local AI.</td></tr>
+<tr><td>Дуже повільно</td><td>Закрийте важкі програми (браузер з багатьма вкладками, ігри). Local AI потребує ~10 ГБ пам'яті.</td></tr>
+<tr><td>Модель відповідає не тією мовою</td><td>Напишіть «відповідай українською» або перемкніть мову (ваше ім’я внизу ліворуч → 🌐 Мова).</td></tr>
+<tr><td>Не працює мікрофон</td><td>Системні параметри → Конфіденційність і безпека → Мікрофон → увімкніть Local AI.</td></tr>
+<tr><td>Замість малювання — текстова відповідь</td><td>Почніть з «Намалюй …» або «Створи фото …». Local AI також сам розпізнає неоднозначні прохання («потрібна картинка з …»).</td></tr>
+<tr><td>Картинка не та</td><td>↻ під відповіддю, або опишіть детальніше, або додайте «якісно».</td></tr></table></section>
+</div>
+
+<!-- ======================= ENGLISH ======================= -->
+<div data-l="en">
+<h1>How to use Local AI</h1>
+<p class="lead">Your own AI on this Mac. Every model runs locally and free. Only 🌐 Web Search goes online — and only when you turn it on.</p>
+<nav><a href="#e-cheat"><b>📋 Cheat sheet</b></a><a href="#e-start">First steps</a><a href="#e-buttons">Buttons</a><a href="#e-models">Models</a><a href="#e-chat">Text</a><a href="#e-code">Code</a><a href="#e-photo">Photos</a><a href="#e-draw">Drawing</a><a href="#e-web">Web</a><a href="#e-docs">Documents</a><a href="#e-voice">Voice</a><a href="#e-memory">Memory</a><a href="#e-agent">Agent</a><a href="#e-chats">Chats</a><a href="#e-files">Files</a><a href="#e-stats">Statistics</a><a href="#e-lang">Language</a><a href="#e-move">Moving</a><a href="#e-tips">Tips</a><a href="#e-faq">Troubleshooting</a></nav>
+
+<section id="e-cheat"><h2>📋 Cheat sheet: what to type</h2>
+<p class="muted">Type everything in a normal chat with <b>🤖 Auto</b> — it decides who handles it.</p>
+<table><tr><th>I want</th><th>I type</th></tr>
+<tr><td>Think longer</td><td><span class="ex">think: …</span></td></tr>
+<tr><td>Draw</td><td><span class="ex">draw a cat astronaut</span> → answer <b>1</b> (fast) or <b>2</b> (quality)</td></tr>
+<tr><td>Edit a photo / drawing</td><td><span class="ex">add a rainbow</span> <span class="ex">remove background</span> <span class="ex">upscale 2x</span></td></tr>
+<tr><td>Small task done by Pi</td><td><span class="ex">do it yourself: create notes.txt with …</span></td></tr>
+<tr><td>Game / app / site (autopilot)</td><td><span class="ex">make a snake game with a menu</span> · plan first, then <span class="ex">передай pi</span> · <span class="ex">continue the plan</span></td></tr>
+<tr><td>Control the computer</td><td><span class="ex">open Chrome and search …</span></td></tr>
+<tr><td>Dictate</td><td><kbd>⌘</kbd><kbd>D</kbd>, say <b>“send”</b> to send</td></tr>
+<tr><td>Telegram bot</td><td>text / voice / photo; <b>/draw</b>, <b>/photos</b>, <b>/voice</b>, <b>/new</b>, <b>/status</b>; panel: <b>✈️ Telegram</b> button</td></tr></table>
+</section>
+
+
+<section id="e-start"><h2>🚀 First steps</h2>
+<ol><li>Double-click <b>Local AI</b> on the Desktop. A “Starting…” screen appears — the chat opens in 10–15 seconds.</li>
+<li>Type in the box at the bottom and press <kbd>Enter</kbd> (new line: <kbd>Shift</kbd>+<kbd>Enter</kbd>).</li>
+<li>The model at the top should be <b>🤖 Auto</b> — it decides who answers.</li>
+<li>Above the answer you see Auto's choice: <span class="ex">💬 chat → gemma4</span> <span class="ex">💻 code → qwen3.5</span> <span class="ex">🎨 FLUX.2: painting… 45 s</span></li>
+<li>When done, close the window with the red button. Models are unloaded and memory is freed (a few seconds).</li></ol>
+<div class="tip">The first answer after launch or a model switch takes 5–10 s (the model is loading). After that it's faster.</div></section>
+
+<section id="e-buttons"><h2>🔘 Toolbar buttons</h2>
+<table><tr><th>Button</th><th>What it does</th></tr>
+<tr><td>❓ <b>Help</b></td><td>This page.</td></tr>
+<tr><td>📊 <b>Statistics</b></td><td>Requests and tokens by day / month / year and what it would cost in the cloud.</td></tr>
+<tr><td>🩺 <b>Diagnostics</b></td><td>Checks everything (services, models, memory, disk, privacy, backups) and fixes common problems itself.</td></tr>
+<tr><td>📁 <b>Files</b></td><td>Opens <b>Local AI/File</b> with all results.</td></tr>
+<tr><td>⬇️ <b>Update</b></td><td>Updates Local AI: shows what's new, asks first, makes a backup and rolls back automatically if anything breaks.</td></tr>
+<tr><td>🔄 <b>Reload</b></td><td>Reloads the chat page if something hangs.</td></tr></table>
+<p class="muted">Left panel: <b>New Chat</b>, <b>Search</b> chats, <b>Notes</b>, <b>Workspace</b> (Knowledge), your conversations. Avatar at the bottom — Settings.</p></section>
+
+<section id="e-models"><h2>🤖 Which model</h2>
+<table><tr><th>Model</th><th>When</th><th>Speed</th></tr>
+<tr><td><b>🤖 Auto</b></td><td><b>Almost always.</b> Routes by itself: text → Gemma, code → Qwen, photo → describe or edit, “draw” → FLUX.</td><td>—</td></tr>
+<tr><td><b>🧠 Agent</b></td><td>Multi-part tasks: “find… calculate… write…”.</td><td>1–5 min</td></tr>
+<tr><td><b>👨‍💻 Developer (Pi)</b></td><td>Creates files and programs, runs and fixes code by itself. Writes <b>only</b> inside “Local AI/File” (results in File/Projects).</td><td>1–10 min</td></tr>
+<tr><td>💬 Gemma 4</td><td>Conversation, writing, translation, photos.</td><td>~20 words/s</td></tr>
+<tr><td>💻 Qwen3.5</td><td>Programming, formulas, scripts.</td><td>~17 words/s</td></tr></table>
+<p>Hover a model in the list to see <b>ⓘ</b> with its description. You can switch models mid-conversation — the new one sees everything before.</p></section>
+
+<section id="e-chat"><h2>💬 Text: questions, emails, translation</h2>
+<div class="exs"><span class="ex">Explain inflation in simple words</span><span class="ex">Write a polite email to my landlord about a broken faucet</span><span class="ex">Translate into Ukrainian: …</span><span class="ex">Summarize this in 5 bullet points: …</span><span class="ex">Give me 10 names for a coffee shop</span></div>
+<ul><li>Under the answer: 📋 copy, ↻ regenerate, ✏️ edit your question.</li>
+<li>Write <b>“think”</b> or <b>“step by step”</b> for more careful reasoning (slower).</li>
+<li>Refine in the same chat: “shorter”, “more formal”, “add an example”.</li></ul></section>
+
+<section id="e-code"><h2>💻 Code, formulas, spreadsheets</h2>
+<div class="exs"><span class="ex">Write a Python script that renames all photos in a folder by date</span><span class="ex">Excel formula: sum if column B says “paid”</span><span class="ex">Why this error? (paste the error)</span></div>
+<ul><li>You can attach a screenshot of an error with <b>+</b>.</li><li>Code comes in a box with a copy button.</li></ul></section>
+
+<section id="e-photo"><h2>🖼 Photos: describe, edit, remove background, upscale</h2>
+<p>Attach a photo with <b>+</b> next to the input, or drag it into the window. JPG, PNG, WebP, AVIF and iPhone photos (HEIC) all work.</p>
+<div class="tip">Before drawing or editing, Local AI asks: <b>1 — fast</b> (~1–2 min, FLUX.2) or <b>2 — high quality</b> (~3–6 min, FLUX.3). Reply “1”, “2”, “fast” or “quality”. To skip the question, add “fast” or “high quality” to your request.</div>
+<table><tr><th>Goal</th><th>What to type</th><th>Time</th></tr>
+<tr><td>Describe / read text</td><td><span class="ex">What's in this photo?</span> <span class="ex">Transcribe the text</span></td><td>~10 s</td></tr>
+<tr><td>Change something</td><td><span class="ex">Replace the car with a horse carriage</span> <span class="ex">Make it winter</span> <span class="ex">What if it were raining?</span></td><td>fast ~2 min<br>quality 5–6 min</td></tr>
+<tr><td>Remove background</td><td><span class="ex">Remove the background</span> → transparent PNG</td><td>~10 s</td></tr>
+<tr><td>Upscale / sharpen</td><td><span class="ex">Upscale the photo</span> (2x) <span class="ex">Upscale 4x</span></td><td>~10 s</td></tr></table>
+<ul><li>Keep editing the result in the next message: <span class="ex">now add snow</span></li>
+<li>Describe the <b>end result</b>: “remove the car; a man in a jacket stands in the middle of the road”.</li>
+<li>Didn't like it? Press ↻ — every attempt is a bit different.</li></ul></section>
+
+<section id="e-draw"><h2>🖌 Drawing from scratch</h2>
+<div class="exs"><span class="ex">Draw a ginger astronaut cat on the Moon, cartoon style</span><span class="ex">Create a 2×2 passport photo, face forward, white background</span><span class="ex">Make a logo for a coffee shop called “Bean”</span><span class="ex">Generate a mountain sunset wallpaper</span></div>
+<ul><li>Fast ~1 min, quality ~3 min (it asks first). The model picks the shape — or say “vertical”, “wide”.</li>
+<li>Name a style: <i>photo, watercolor, cartoon, 3D, pencil, minimalist</i>.</li>
+<li>Put text for the image in quotes: “with the words "Happy Birthday"”.</li></ul></section>
+
+<section id="e-web"><h2>🌐 Web search</h2>
+<ol><li>Click <b>Web Search</b> (globe) next to the input — it lights up.</li><li>Ask about fresh things: <span class="ex">USD exchange rate today</span> <span class="ex">Weekend weather in Chicago</span></li><li>The answer comes with source links (~1 min).</li></ol>
+<p class="warn">⚠️ Only in this mode does a query go online (to search engines). Turn it off — everything is offline again.</p></section>
+
+<section id="e-docs"><h2>📚 Your documents (knowledge base)</h2>
+<h3>One-off</h3><p>Attach a PDF / Word / txt with <b>+</b> and ask: <span class="ex">Summarize this contract</span> <span class="ex">What are the payment terms?</span></p>
+<h3>Permanent knowledge base</h3><ol><li>Left panel → <b>Workspace → Knowledge → +</b>. Name it, e.g. “Work”.</li><li>Upload documents (as many as you like).</li><li>In the chat type <b>#</b>, choose the knowledge base and ask. Answers cite your documents [1].</li></ol></section>
+
+<section id="e-voice"><h2>🎙 Voice</h2>
+<ul><li><b>Read answers aloud:</b> 🔊 under an answer — macOS's built-in voice (Samantha in English, Lesya in Ukrainian), fully local.</li>
+<li><b>Microphone</b> next to the input: click, speak, click again — the text appears (Whisper, fully local). macOS asks for permission the first time — “Allow”.</li>
+<li>Attach an <b>audio file</b> (mp3, m4a, wav) with <b>+</b> to transcribe it.</li>
+<li><b>Capture Audio</b> records system audio (e.g. a call). Needs System Settings → Privacy → Screen Recording.</li></ul></section>
+
+<section id="e-memory"><h2>🧠 Memory: what Local AI knows about you</h2>
+<ul><li>The model remembers lasting facts from conversations: your name, job, preferences.</li>
+<li>Say it directly: <span class="ex">Remember: I work as an accountant</span></li>
+<li>View or delete: avatar bottom-left → <b>Settings → Personalization → Memory → Manage</b>. Or ask: <span class="ex">What do you know about me?</span></li>
+<li>A daily <b>backup</b> of chats and memory is made at launch (last 7 kept).</li></ul></section>
+
+<section id="e-agent"><h2>🧠 Agent — models working together</h2>
+<p>Choose <b>🧠 Agent</b> at the top. It plans and chains the models: 🌐 search → 💻 Qwen (code) → 💬 Gemma (text) → 🖌 FLUX (images). Each step gets the previous results — nothing to retype.</p>
+<div class="exs"><span class="ex">Find today's EUR rate and calculate 25,000 UAH in euros</span><span class="ex">Find a pancake recipe, make a shopping list and draw a plate of pancakes</span></div>
+<p>Under the answer: <b>“How the agent worked”</b> with every step.</p></section>
+
+<section id="e-chats"><h2>🗂 Chats</h2>
+<ul><li><b>New Chat</b> — top left. New topic → new chat: models are more accurate.</li>
+<li>All conversations are listed on the left. Hover → <b>…</b>: rename, pin, delete, export.</li>
+<li><b>Search</b> on the left finds anything in old chats.</li></ul></section>
+
+<section id="e-files"><h2>📁 Where results go</h2>
+<p>Every created photo, drawing and download is saved to <b>Local AI/File</b> (<b>📁 Files</b> button), named by date and type.</p></section>
+
+<section id="e-stats"><h2>📊 Statistics</h2>
+<p><b>📊 Statistics</b>: requests, tokens, images and compute time by day, month, year. <b>“Cloud equivalent”</b> shows what the same work would cost with paid cloud models (pick which one to compare).</p></section>
+
+<section id="e-lang"><h2>🇺🇸 ⇄ 🇺🇦 Language</h2>
+<p>Change the language in the user menu: click your name <b>at the bottom left → 🌐 Language</b>. It switches everything: interface, buttons, model descriptions, suggestions and the answer language. Old chats stay as they are.</p></section>
+
+<section id="e-move"><h2>💻 Moving to another Mac</h2>
+<p>Details in <b>Read Me/How to move to another Mac.txt</b>. In short: copy the whole <b>Local AI</b> folder (~46 GB) into the home folder of the other Mac (Apple Silicon, macOS 13+, 16 GB+) and open <b>Local AI.app</b>. Giving a copy to someone? Run <b>Read Me/Очистити особисті дані.command</b> on that copy.</p></section>
+
+<section id="e-tips"><h2>💡 Tips</h2>
+<ul><li>Be specific: who, what, for whom, how long. “Half-page formal letter to the bank” beats “write a letter”.</li>
+<li>Small local models can get facts and dates wrong — turn on 🌐 Web Search for important things.</li>
+<li>While an image is being made, the chat is slower — memory is busy.</li>
+<li>Long conversations slow the model down — start a new chat for a new topic.</li>
+<li>Don't close the window while an image is being generated.</li></ul></section>
+
+<section id="e-faq"><h2>🛠 Troubleshooting</h2>
+<table><tr><th>Problem</th><th>Fix</th></tr>
+<tr><td>Anything not working</td><td>Press <b>🩺 Diagnostics</b> — it checks everything and tries to fix it itself.</td></tr>
+<tr><td>Chat doesn't respond / blank page</td><td><b>🔄 Reload</b>. Still stuck — quit and reopen Local AI.</td></tr>
+<tr><td>“ComfyUI is not running” when drawing</td><td>Quit and reopen Local AI.</td></tr>
+<tr><td>Very slow</td><td>Close heavy apps (browser with many tabs, games). Local AI needs ~10 GB of memory.</td></tr>
+<tr><td>Answers in the wrong language</td><td>Say “answer in English” or switch the language (your name at the bottom left → 🌐 Language).</td></tr>
+<tr><td>Microphone doesn't work</td><td>System Settings → Privacy & Security → Microphone → enable Local AI.</td></tr>
+<tr><td>Got text instead of a picture</td><td>Start with “Draw …” or “Create a photo of …”.</td></tr>
+<tr><td>Picture isn't right</td><td>↻ under the answer, describe in more detail, or add “high quality”.</td></tr></table></section>
+</div>
+
+<script>
+const L = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "uk";
+document.querySelectorAll("[data-l]").forEach(e => e.style.display = e.dataset.l === L ? "block" : "none");
+document.title = L === "en" ? "Local AI — Help" : "Local AI — Довідка";
+</script>
+</div></body></html>

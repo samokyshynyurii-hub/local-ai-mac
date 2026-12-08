@@ -1,0 +1,10 @@
+{
+  "defaultProvider": "ollama",
+  "defaultModel": "qwen3.5:9b-pi",
+  "defaultThinkingLevel": "off",
+  "defaultProjectTrust": "never",
+  "compaction": {
+    "reserveTokens": 8192,
+    "keepRecentTokens": 8000
+  }
+}

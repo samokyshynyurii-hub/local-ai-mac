@@ -1,0 +1,29 @@
+{
+  "providers": {
+    "ollama": {
+      "baseUrl": "http://127.0.0.1:11434/v1",
+      "api": "openai-completions",
+      "apiKey": "ollama",
+      "models": [
+        {
+          "id": "qwen3.5:9b-pi",
+          "name": "Qwen 3.5 9B (код, 32K)",
+          "contextWindow": 32768,
+          "maxTokens": 4096
+        },
+        {
+          "id": "qwen3.5:9b",
+          "name": "Qwen 3.5 9B (8K)",
+          "contextWindow": 8192,
+          "maxTokens": 2048
+        },
+        {
+          "id": "gemma4:12b-mlx",
+          "name": "Gemma 4 12B (8K)",
+          "contextWindow": 8192,
+          "maxTokens": 2048
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+(version 1)
+(allow default)
+; Писати можна ТІЛЬКИ в Local AI/File, у власну папку Pi і в тимчасові папки
+(deny file-write*
+  (require-not
+    (require-any
+      (subpath (param "WRITE_DIR"))
+      (subpath (param "PI_DIR"))
+      ; статистика Local AI (лише цей файл і його журнал sqlite) — щоб робота Pi рахувалась у «Статистиці»
+      (literal (param "STATS_DB")) (literal (string-append (param "STATS_DB") "-journal"))
+      (subpath "/private/tmp")
+      (subpath "/private/var/folders")
+      (literal "/dev/null") (literal "/dev/tty") (regex #"^/dev/ttys[0-9]+$") (literal "/dev/ptmx"))))
+; Мережа — тільки локальна (Ollama на цьому Mac), в інтернет не ходить
+(deny network-outbound)
+(allow network-outbound (remote ip "localhost:*"))
+(allow network-outbound (remote unix-socket))

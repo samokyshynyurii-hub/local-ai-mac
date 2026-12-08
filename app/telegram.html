@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Telegram · Local AI</title>
+<style>
+:root{--bg:#171717;--card:#212121;--line:#2e2e2e;--text:#ececec;--mut:#9a9a9a;--acc:#5aa9e6;--ok:#4caf7d;--bad:#e5534b;--warn:#d4a72c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,system-ui,sans-serif}
+header{position:sticky;top:0;background:var(--bg);padding:14px 16px 10px;border-bottom:1px solid var(--line);z-index:2}
+h1{font-size:17px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mut);display:inline-block}
+.dot.on{background:var(--ok)}.dot.off{background:var(--bad)}
+#now{color:var(--mut);font-size:13px;min-height:18px}
+.tiles{display:flex;gap:8px;margin-top:10px}
+.tile{flex:1;background:var(--card);border-radius:10px;padding:8px 10px}
+.tile b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.tile span{color:var(--mut);font-size:12px}
+main{padding:10px 16px 30px}
+h2{font-size:13px;color:var(--mut);font-weight:600;margin:14px 0 8px;text-transform:uppercase;letter-spacing:.04em}
+.people{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--card);border-radius:999px;padding:4px 10px;font-size:13px}
+.chip small{color:var(--mut)}
+.chip.f{cursor:pointer;border:1px solid transparent}.chip.f.on{border-color:var(--acc);color:var(--acc)}
+.ev{background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:8px;border-left:3px solid transparent}
+.ev.new{border-left-color:var(--acc)}
+.meta{display:flex;justify-content:space-between;gap:8px;color:var(--mut);font-size:12px;margin-bottom:4px}
+.who{color:var(--text);font-weight:600}
+.q{white-space:pre-wrap;word-break:break-word}
+.tag{font-size:11px;padding:1px 7px;border-radius:999px;background:#333;margin-left:6px}
+.tag.draw,.tag.edit{background:#2d3f55}.tag.refused,.tag.limit,.tag.denied{background:#4a2f2f}.tag.error{background:#5a2626}.tag.photo{background:#2f4a3a}
+details{margin-top:6px}
+summary{cursor:pointer;color:var(--acc);font-size:13px}
+.a{white-space:pre-wrap;word-break:break-word;color:#dcdcdc;margin-top:8px;font-size:13px;background:#2a2f36;border-radius:10px;padding:8px 10px;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.a.full{-webkit-line-clamp:unset;display:block}
+.a::before{content:'🤖 ';}
+.q::before{content:'👤 ';}
+#now{font-size:14px;color:var(--text);background:var(--card);border-radius:8px;padding:6px 10px;margin-top:4px}
+#now.busy{background:#1f3550}
+img{max-width:100%;max-height:260px;border-radius:8px;margin-top:8px;display:block;cursor:zoom-in}
+.empty{color:var(--mut);text-align:center;padding:40px 10px}
+
+.setup{background:var(--card);border-radius:12px;padding:10px 12px;margin:12px 0}
+.setup>summary{font-weight:600;color:var(--text);font-size:14px}
+.bot{border-top:1px solid var(--line);padding:10px 0}
+.bot:first-of-type{border-top:0}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+input{background:#171717;border:1px solid #3a3a3a;color:var(--text);border-radius:8px;padding:6px 8px;font:13px -apple-system,system-ui;min-width:0}
+button{background:#2d3f55;border:0;color:#fff;border-radius:8px;padding:6px 10px;font:600 12px -apple-system,system-ui;cursor:pointer}
+button.ghost{background:#333}button.bad{background:#5a2626}
+.hint{color:var(--mut);font-size:12px;margin-top:4px}
+.err{color:var(--bad);font-size:12px;margin-top:4px}
+.pill{font-size:12px;padding:1px 8px;border-radius:999px;background:#333}
+.pill.ok{background:#24452f}.pill.bad{background:#5a2626}.pill.warn{background:#4a3f1f}
+.steps{margin:6px 0 8px 18px;padding:0;font-size:13px;line-height:1.5;color:#bbb}.steps li{margin:3px 0}.steps code{background:#2a2a2a;padding:1px 4px;border-radius:4px}
+</style></head>
+<body>
+<header>
+  <h1><span id="dot" class="dot"></span><span id="title">Telegram</span></h1>
+  <div id="now">…</div>
+  <div class="tiles">
+    <div class="tile"><b id="t-msg">0</b><span data-t="Повідомлень сьогодні|Messages today"></span></div>
+    <div class="tile"><b id="t-ppl">0</b><span data-t="Людей сьогодні|People today"></span></div>
+    <div class="tile"><b id="t-drw">0</b><span data-t="Малюнків сьогодні|Drawings today"></span></div>
+  </div>
+</header>
+<main>
+  <details class="setup" id="setupBox"><summary data-t="⚙️ Боти й дозволені люди|⚙️ Bots and allowed people"></summary><div id="setup"></div></details>
+  <div style="color:var(--mut);font-size:12px;margin-top:8px" data-t="Повні розмови з картинками — у бічній панелі Local AI, папка «✈️ Telegram».|Full conversations with images are in the Local AI sidebar, folder «✈️ Telegram»."></div>
+  <h2 data-t="Хто писав сьогодні|Who wrote today"></h2>
+  <div id="people" class="people"></div>
+  <h2 data-t="Розмови|Conversations"></h2>
+  <div id="botf" class="people" style="margin-bottom:6px"></div>
+  <div id="filters" class="people" style="margin-bottom:10px"></div>
+  <div id="feed"></div>
+</main>
+<script>
+const EN = new URLSearchParams(location.search).get('lang') === 'en';
+const T = (uk, en) => EN ? en : uk;
+document.querySelectorAll('[data-t]').forEach(e => { const [u, en] = e.dataset.t.split('|'); e.textContent = T(u, en); });
+const KIND = {chat: T('чат', 'chat'), photo: T('фото', 'photo'), draw: T('🎨 малюнок', '🎨 drawing'), edit: T('✏️ зміна малюнка', '✏️ edited drawing'), gallery: T('🖼 показав малюнки', '🖼 sent drawings'),
+  refused: T('🙅 відмовлено', '🙅 refused'), denied: T('🔒 не дозволено', '🔒 not allowed'), limit: T('⏳ ліміт', '⏳ limit'), error: T('⚠️ помилка', '⚠️ error')};
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+function when(ts) {
+  const d = new Date(ts * 1000), n = new Date();
+  const hm = d.toLocaleTimeString(EN ? 'en-GB' : 'uk-UA', {hour: '2-digit', minute: '2-digit'});
+  return d.toDateString() === n.toDateString() ? hm : d.toLocaleDateString(EN ? 'en-GB' : 'uk-UA', {day: 'numeric', month: 'short'}) + ' ' + hm;
+}
+let openIds = new Set(), firstSeen = null, filt = localStorage.getItem('tgFilter') || '*', last = null;
+function setF(f) { filt = f; localStorage.setItem('tgFilter', f); load(); }
+let fbot = localStorage.getItem('tgBot') || '*';
+function setB(b) { fbot = b; localStorage.setItem('tgBot', b); load(); }
+async function load() {
+  let s;
+  try { s = await (await fetch('/api/state', {cache: 'no-store'})).json(); }
+  catch (e) {
+    document.getElementById('dot').className = 'dot off';
+    document.getElementById('now').textContent = T('Бот не запущений. Він стартує разом із Local AI.', 'The bot is not running. It starts together with Local AI.');
+    return;
+  }
+  if (firstSeen === null) firstSeen = s.seen;
+  renderSetup(s.setup || [], s.removed || []);   // підсвічуємо те, що було нового на момент відкриття
+  document.getElementById('dot').className = 'dot ' + (s.online ? 'on' : 'off');
+  document.getElementById('title').textContent = (s.bots || []).length > 1 ? T('Telegram-боти', 'Telegram bots') + ' · ' + s.bots.length : s.status.bot ? '@' + s.status.bot : T('Telegram-бот', 'Telegram bot');
+  const q = s.status.queue > 1 ? T(` · у черзі ще ${s.status.queue - 1}`, ` · ${s.status.queue - 1} more queued`) : '';
+  document.getElementById('now').className = s.status.current ? 'busy' : '';
+  document.getElementById('now').textContent = !(s.setup || []).length ? T('⚪ Бот не підключений — підключіть його нижче', '⚪ No bot connected — connect one below')
+    : !s.online ? T('🔴 Немає зв’язку з Telegram (інтернет?)', '🔴 No connection to Telegram (internet?)')
+    : (s.status.current ? T('Зараз: ', 'Now: ') + s.status.current + q : T('🟢 Працює, чекає на повідомлення', '🟢 Running, waiting for messages'));
+  document.getElementById('t-msg').textContent = s.today.messages;
+  document.getElementById('t-ppl').textContent = s.today.people;
+  document.getElementById('t-drw').textContent = s.today.drawings;
+  const day0 = new Date(); day0.setHours(0, 0, 0, 0);
+  const ppl = {};
+  s.events.filter(e => e.ts * 1000 >= day0).forEach(e => {
+    const p = ppl[e.user_id] ||= {name: e.name, username: e.username, n: 0, last: 0};
+    p.n++; p.last = Math.max(p.last, e.ts);
+  });
+  const pl = Object.values(ppl).sort((a, b) => b.last - a.last);
+  document.getElementById('people').innerHTML = pl.length ? pl.map(p =>
+    `<span class="chip">${esc(p.name)}${p.username ? ' <small>@' + esc(p.username) + '</small>' : ''} <small>· ${p.n} · ${when(p.last)}</small></span>`).join('')
+    : `<span class="chip"><small>${T('поки нікого', 'nobody yet')}</small></span>`;
+  // кілька ботів: рядок ботів (🟢/🔴, що робить) — він же фільтр
+  const bots = s.bots || [];
+  const many = bots.length > 1;
+  if (!many || !bots.some(b => b.bot === fbot)) fbot = '*';
+  document.getElementById('botf').innerHTML = many ? [`<span class="chip f ${fbot === '*' ? 'on' : ''}" data-b="*">🤖 ${T('Усі боти', 'All bots')}</span>`]
+    .concat(bots.map(b => `<span class="chip f ${fbot === b.bot ? 'on' : ''}" data-b="${esc(b.bot)}">${b.online ? '🟢' : '🔴'} @${esc(b.bot)}${b.current ? ' <small>· ' + esc(b.current.slice(0, 30)) + '…</small>' : ''}</span>`)).join('') : '';
+  document.querySelectorAll('[data-b]').forEach(c => c.onclick = () => setB(c.dataset.b));
+  if (many && fbot !== '*') s.events = s.events.filter(e => e.bot === fbot);
+  // фільтр: усі / особисто / кожна група окремо (з кількістю повідомлень)
+  const cnt = {'*': s.events.length, '': 0};
+  s.events.forEach(e => { cnt[e.chat || ''] = (cnt[e.chat || ''] || 0) + 1; });
+  if (!(filt in cnt)) filt = '*';
+  const keys = ['*', ''].concat(Object.keys(cnt).filter(k => k !== '*' && k !== ''));
+  document.getElementById('filters').innerHTML = keys.filter(k => k === '*' || cnt[k]).map(k =>
+    `<span class="chip f ${k === filt ? 'on' : ''}" data-f="${esc(k)}">${k === '*' ? T('Усі', 'All') : k === '' ? T('👤 Особисто', '👤 Private') : '👥 ' + esc(k)} <small>${cnt[k]}</small></span>`).join('');
+  document.querySelectorAll('.chip.f').forEach(c => c.onclick = () => setF(c.dataset.f));
+  s.events = s.events.filter(e => filt === '*' || (e.chat || '') === filt);
+  document.querySelectorAll('details[data-id]').forEach(d => d.open ? openIds.add(d.dataset.id) : openIds.delete(d.dataset.id));
+  document.getElementById('feed').innerHTML = s.events.length ? s.events.map(e => {
+    const id = String(e.ts);
+    const ans = (e.kind === 'draw' || e.kind === 'edit') ? T('Опис для FLUX: ', 'Prompt for FLUX: ') + e.answer : e.answer;
+    return `<div class="ev ${e.ts > firstSeen ? 'new' : ''}">
+      <div class="meta"><span><span class="who">${esc(e.name)}</span>${e.username ? ' @' + esc(e.username) : ''} · ${e.chat ? '👥 ' + esc(e.chat) : T('особисто', 'private')}<span class="tag ${e.kind}">${KIND[e.kind] || e.kind}</span>${many && e.bot ? '<span class="tag">🤖 ' + esc(e.bot) + '</span>' : ''}</span>
+      <span>${when(e.ts)}${e.seconds ? ' · ' + e.seconds + T(' с', 's') : ''}</span></div>
+      <div class="q">${esc(e.text || (e.kind === 'photo' ? T('📷 фото без підпису', '📷 photo without caption') : ''))}</div>
+      ${e.kind === 'denied' && !(setupList.find(b => b.bot === e.bot) || setupList[0] || {allowed: {}}).allowed?.[String(e.user_id)] ? `<div class="row"><span class="hint" style="margin:0">Telegram ID ${esc(e.user_id)}</span><button class="allowEv" data-bot="${esc(e.bot || '')}" data-uid="${esc(e.user_id)}" data-name="${esc(e.name || '')}">➕ ${T('Дозволити писати боту', 'Allow to use the bot')}</button></div>` : ''}
+      ${e.image ? `<img src="/img/${encodeURIComponent(e.image)}" onclick="window.open(this.src)">` : ''}
+      ${ans ? ((e.kind === 'draw' || e.kind === 'edit')
+        ? `<details data-id="${id}" ${openIds.has(id) ? 'open' : ''}><summary>${T('Опис', 'Prompt')}</summary><div class="a full">${esc(ans)}</div></details>`
+        : `<div class="a ${openIds.has(id) ? 'full' : ''}" data-aid="${id}" onclick="this.classList.toggle('full');this.classList.contains('full')?openIds.add('${id}'):openIds.delete('${id}')">${esc(ans)}</div>`) : ''}
+    </div>`;
+  }).join('') : `<div class="empty">${T('Ще ніхто не писав боту. Коли напишуть — розмови з’являться тут.', 'Nobody has written to the bot yet. Conversations will appear here.')}</div>`;
+}
+
+// ── ⚙️ налаштування ботів ──
+async function act(path, data) {
+  const r = await fetch('/api/bots/' + path, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-LAI': '1'}, body: JSON.stringify(data)});
+  return r.json();
+}
+let setupSig = '', setupList = [];
+function botState(b) {
+  if (b.token_ok === false) return b.why === 'net' ? ['bad', T('🔴 немає інтернету', '🔴 no internet')] : ['bad', T('🔴 токен недійсний — підключіть заново', '🔴 token invalid — reconnect')];
+  if (b.online) return ['ok', T('🟢 працює', '🟢 running')];
+  if (b.running) return ['warn', T('🟡 запускається…', '🟡 starting…')];
+  return ['bad', T('⚪ зупинений', '⚪ stopped')];
+}
+function renderSetup(list, removed = []) {
+  setupList = list;
+  const box = document.getElementById('setupBox');
+  const sig = JSON.stringify([list, removed]);
+  const typing = document.activeElement && document.activeElement.tagName === 'INPUT' && box.contains(document.activeElement);
+  if (sig === setupSig || typing) return;
+  const first = setupSig === '';
+  setupSig = sig;
+  if (first && (!list.length || list.some(b => b.token_ok === false || (!b.online && !b.running)))) box.open = true;  // треба підключити / є проблема
+  const bots = list.map(b => {
+    const [cls, txt] = botState(b);
+    const allowed = Object.entries(b.allowed || {});
+    const groups = Object.values(b.groups || {});
+    return `<div class="bot" data-bot="${esc(b.id)}">
+      <div class="row" style="justify-content:space-between"><b>@${esc(b.bot)}</b><span class="pill ${cls}">${txt}</span></div>
+      <div class="row"><span class="hint" style="margin:0">${T('Власник (ваш Telegram ID):', 'Owner (your Telegram ID):')}</span>
+        <input size="12" class="own" value="${esc(b.owner ?? '')}" placeholder="${T('напр. 123456789', 'e.g. 123456789')}"><button class="ghost" data-a="owner">${T('Зберегти', 'Save')}</button></div>
+      <div class="hint">${T('Дозволені люди (можуть писати боту в особисті):', 'Allowed people (can DM the bot):')}</div>
+      ${allowed.length ? allowed.map(([id, nm]) => `<div class="row"><span class="chip">${esc(nm || T('без імені', 'no name'))} <small>ID ${esc(id)}</small></span><button class="ghost" data-a="disallow" data-id="${esc(id)}">✕</button></div>`).join('') : `<div class="hint">— ${T('поки нікого', 'nobody yet')}</div>`}
+      <div class="row"><input size="12" class="aid" placeholder="Telegram ID"><input size="12" class="anm" placeholder="${T('ім\'я (для себе)', 'name (for you)')}"><button data-a="allow">${T('➕ Дозволити', '➕ Allow')}</button></div>
+      ${groups.length ? `<div class="hint">${T('Групи', 'Groups')}: ${groups.map(esc).join(', ')} ${T('— усі учасники можуть писати', '— all members can write')}</div>` : ''}
+      <div class="row"><button class="ghost" data-a="restart">↻ ${T('Перезапустити', 'Restart')}</button><button class="bad" data-a="remove">${T('Відключити', 'Disconnect')}</button></div>
+      <div class="err"></div></div>`;
+  }).join('');
+  const restore = removed.map(r => `<div class="row"><span class="hint" style="margin:0;flex:1">${T('Відключено', 'Disconnected')}: <b>@${esc(r.bot)}</b></span><button class="restoreBot" data-id="${esc(r.id)}">↩ ${T('Повернути', 'Restore')}</button></div>`).join('');
+  document.getElementById('setup').innerHTML = restore + (list.length ? bots : `<div class="hint" style="font-size:13px">${T('Жоден бот ще не підключений.', 'No bot connected yet.')}</div>`) + `
+    <div class="bot"><b>${list.length ? T('➕ Підключити ще одного бота', '➕ Connect another bot') : T('➕ Підключити Telegram-бота', '➕ Connect a Telegram bot')}</b>
+      <ol class="steps">
+        <li>${T('Відкрийте Telegram і знайдіть <b>@BotFather</b>.', 'Open Telegram and find <b>@BotFather</b>.')}</li>
+        <li>${T('Новий бот: надішліть <b>/newbot</b>, придумайте назву та ім’я, що закінчується на «bot».<br>Уже є бот: надішліть <b>/mybots</b> → виберіть бота → <b>API Token</b>.', 'New bot: send <b>/newbot</b>, choose a name and a username ending in “bot”.<br>Already have one: send <b>/mybots</b> → pick the bot → <b>API Token</b>.')}</li>
+        <li>${T('BotFather надішле <b>токен</b> — довгий рядок на зразок <code>123456789:AAH…</code>. Скопіюйте його і вставте сюди:', 'BotFather sends a <b>token</b> — a long string like <code>123456789:AAH…</code>. Copy it and paste here:')}</li>
+      </ol>
+      <div class="row"><input id="newTok" type="text" autocomplete="off" spellcheck="false" style="flex:1" placeholder="${T('вставте токен, напр. 123456789:AAH…', 'paste the token, e.g. 123456789:AAH…')}"></div>
+      <div class="hint">${T('Ваш Telegram ID — необов’язково (тоді бот одразу знатиме, що ви власник). Дізнатися: напишіть <b>@userinfobot</b>, він відповість числом.', 'Your Telegram ID — optional (the bot will know you are the owner). To find it, message <b>@userinfobot</b>; it replies with a number.')}</div>
+      <div class="row"><input id="newOwn" size="14" inputmode="numeric" placeholder="${T('напр. 123456789', 'e.g. 123456789')}"><button id="addBot">${T('Підключити', 'Connect')}</button></div>
+      <div class="err" id="addErr"></div></div>
+    <div class="hint">${T('Хтось написав боту, але його немає серед дозволених? Він з’явиться в «Розмовах» з позначкою 🔒 і кнопкою «Дозволити».', 'Someone wrote but isn’t allowed? They show up in Conversations marked 🔒 with an «Allow» button.')}</div>`;
+  document.querySelectorAll('#setup [data-a]').forEach(btn => btn.onclick = async () => {
+    const card = btn.closest('[data-bot]'), bot = card.dataset.bot, a = btn.dataset.a;
+    let data = {bot};
+    if (a === 'owner') data.id = card.querySelector('.own').value.trim();
+    if (a === 'allow') { data.id = card.querySelector('.aid').value.trim(); data.name = card.querySelector('.anm').value.trim(); }
+    if (a === 'disallow') data.id = btn.dataset.id;
+    if (a === 'remove' && !confirm(T('Відключити цього бота від Local AI? Його можна буде повернути кнопкою «Повернути».', 'Disconnect this bot from Local AI? You can bring it back with the «Restore» button.'))) return;
+    btn.disabled = true;
+    const r = await act(a, data);
+    card.querySelector('.err').textContent = r.ok ? '' : (r.error || T('Помилка', 'Error'));
+    setupSig = 'x'; document.activeElement.blur(); load();
+  });
+  document.querySelectorAll('#setup .restoreBot').forEach(b => b.onclick = async () => {
+    b.disabled = true; const r = await act('restore', {bot: b.dataset.id});
+    if (!r.ok) alert(r.error || 'Error');
+    setupSig = 'x'; load();
+  });
+  const add = document.getElementById('addBot');
+  add.onclick = async () => {
+    add.disabled = true; add.textContent = T('Перевіряю…', 'Checking…');
+    const r = await act('add', {token: document.getElementById('newTok').value, owner: document.getElementById('newOwn').value});
+    if (!r.ok) { document.getElementById('addErr').textContent = r.error; add.disabled = false; add.textContent = T('Підключити', 'Connect'); return; }
+    setupSig = 'x'; document.activeElement.blur(); load();
+  };
+}
+async function allowFromEvent(botName, id, name) {
+  const b = setupList.find(x => x.bot === botName) || setupList[0];
+  if (!b) return;
+  const r = await act('allow', {bot: b.id, id: String(id), name});
+  if (r.ok) { setupSig = 'x'; load(); }
+}
+document.getElementById('feed').addEventListener('click', ev => {
+  const b = ev.target.closest('.allowEv');
+  if (b) { b.disabled = true; allowFromEvent(b.dataset.bot, b.dataset.uid, b.dataset.name); }
+});
+load(); setInterval(load, 3000);
+fetch('/api/seen', {method: 'POST'});
+</script>
+</body></html>

@@ -1,0 +1,30 @@
+# everything install.sh downloads or the app creates
+/bin/*
+!/bin/pi/
+/bin/pi/node_modules/
+/bin/pi/venv3d/
+/bin/pi/cache/
+/bin/pi/agent/sessions/
+/bin/pi/agent/auth.json
+/bin/pi/agent/models-store.json
+/bin/pi/package-lock.json
+/Local AI.app/Contents/MacOS/
+/Local AI.app/Contents/_CodeSignature/
+/webui/
+/comfyui/
+/models/
+/data/
+/cache/
+/File/
+/app/lang.txt
+/app/.install_path
+/app/stats.html
+/app/diagnose.html
+.webui_secret_key
+__pycache__/
+*.pyc
+.DS_Store
+*.part
+/dist/
+*.db-shm
+*.db-wal

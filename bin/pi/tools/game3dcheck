@@ -1,0 +1,3 @@
+#!/bin/zsh
+# game3dcheck ГРА.py [секунд] — перевірка 3D-гри на Ursina без вікна (див. game3dcheck.py)
+exec "${0:A:h}/../venv3d/bin/python" "${0:A:h}/game3dcheck.py" "$@"

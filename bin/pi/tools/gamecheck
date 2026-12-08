@@ -1,0 +1,112 @@
+#!/usr/bin/python3
+"""gamecheck ГРА.py [секунд] — перевірка pygame-гри без вікна.
+Запускає гру на N секунд (типово 6), «натискає» W/A/S/D, рахує кадри й кольорові пікселі, ловить помилки.
+Друкує висновок: OK або ПРОБЛЕМА з поясненням. Зберігає перший і останній кадр у _check_first.png / _check_last.png."""
+import os, sys, time, runpy, signal, traceback
+os.environ["SDL_VIDEODRIVER"] = "dummy"
+os.environ["SDL_AUDIODRIVER"] = "dummy"
+os.environ["GAMECHECK"] = "1"   # гра може пропустити меню й одразу почати рівень 1
+if len(sys.argv) < 2:
+    print(__doc__); sys.exit(2)
+path, secs = os.path.abspath(sys.argv[1]), float(sys.argv[2]) if len(sys.argv) > 2 else 6.0
+import pygame
+st = {"frames": 0, "t_first": None, "colors": [], "err": None}
+t0 = time.time()
+orig_flip, orig_update = pygame.display.flip, pygame.display.update
+def sample():
+    s = pygame.display.get_surface()
+    if not s: return 0
+    w, h = s.get_size()
+    pts = [(x, y) for x in range(0, w, max(1, w // 40)) for y in range(0, h, max(1, h // 30))]
+    cols = {tuple(s.get_at(p)[:3]) for p in pts}
+    px = [tuple(s.get_at(p)[:3]) for p in pts]
+    nonblack = sum(1 for c in px if c != (0, 0, 0))
+    return nonblack * 100 // max(1, len(pts)), len(cols), hash(tuple(px))
+def on_frame():
+    st["frames"] += 1
+    if st["frames"] == 1:
+        st["t_first"] = time.time() - t0
+        try: pygame.image.save(pygame.display.get_surface(), "_check_first.png")
+        except Exception: pass
+    if st["frames"] % 10 == 1:
+        st["colors"].append(sample())
+    # імітуємо гравця: різні клавіші по черзі
+    k = [pygame.K_w, pygame.K_d, pygame.K_SPACE, pygame.K_w, pygame.K_a, pygame.K_s][int(time.time() - t0) % 6]
+    for t in (pygame.KEYDOWN,):
+        pygame.event.post(pygame.event.Event(t, key=k, mod=0, unicode="", scancode=0))
+def flip(*a): on_frame(); return orig_flip(*a)
+def update(*a): on_frame(); return orig_update(*a)
+pygame.display.flip, pygame.display.update = flip, update
+_orig_pressed = pygame.key.get_pressed
+class Pressed:
+    def __init__(self): self.k = [pygame.K_w, pygame.K_d, pygame.K_SPACE, pygame.K_w, pygame.K_a, pygame.K_s][int(time.time() - t0) % 6]
+    def __getitem__(self, i): return i == self.k
+pygame.key.get_pressed = lambda: Pressed()
+LAI_BIN = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # …/Local AI/bin
+def current_step():
+    """Номер кроку плану, який зараз робить Pi: GAMECHECK_STEP або назва найсвіжішої сесії автопілота («…-s5-a2»)."""
+    v = os.environ.get("GAMECHECK_STEP", "")
+    if v.isdigit(): return int(v)
+    newest, mt = None, 0
+    for root, _d, files in os.walk(os.path.join(LAI_BIN, "pi", "agent", "sessions")):
+        for fn in files:
+            if fn.endswith(".jsonl"):
+                m_ = os.path.getmtime(os.path.join(root, fn))
+                if m_ > mt: newest, mt = fn, m_
+    import re
+    m = re.search(r"-s(\d+)-a\d+\.jsonl$", newest or "")
+    return int(m.group(1)) if m and time.time() - mt < 6 * 3600 else None
+def step_checks():
+    """Автоперевірки кроків плану: bin/checks/<папка гри>/check_NN.py для кроків 1..N (поточний і всі попередні)."""
+    cdir = os.path.join(LAI_BIN, "checks", os.path.basename(os.path.dirname(path)))
+    if not os.path.isdir(cdir): return []
+    import subprocess, re
+    have = sorted(int(m.group(1)) for m in (re.match(r"check_(\d+)\.py$", x) for x in os.listdir(cdir)) if m)
+    n = current_step()
+    if n is None:
+        print(f"Автоперевірки кроків: не знаю номер кроку (задай GAMECHECK_STEP=N) — пропускаю")
+        return []
+    for k in [x for x in have if x <= n]:
+        try:
+            r = subprocess.run([sys.executable, os.path.join(cdir, f"check_{k:02d}.py"), os.path.dirname(path)],
+                               capture_output=True, text=True, timeout=40, env=dict(os.environ, GAMECHECK="1"))
+            out = [l for l in (r.stdout + r.stderr).strip().splitlines() if l.strip()]
+            last = out[-1] if out else f"код {r.returncode}, нічого не надруковано"
+        except subprocess.TimeoutExpired:
+            r, last = None, "перевірка не завершилась за 40 с (зависання)"
+        if r is None or r.returncode != 0:
+            what = "цього кроку" if k == n else f"попереднього кроку {k} (його зламали)"
+            last = last.replace("ПРОБЛЕМА: ", "", 1)
+            print(f"Автоперевірка {what}: check_{k:02d}.py — НЕ пройдена")
+            return [f"автоперевірка кроку {k}: {last} (текст перевірки: ~/Local AI/bin/checks/{os.path.basename(cdir)}/check_{k:02d}.py)"]
+    if n in have: print(f"Автоперевірки кроків 1–{n}: пройдені")
+    return []
+def report(*_):
+    f, dt = st["frames"], time.time() - t0
+    try: pygame.image.save(pygame.display.get_surface(), "_check_last.png")
+    except Exception: pass
+    fps = f / dt if dt else 0
+    print(f"Кадрів: {f} за {dt:.1f} с (≈{fps:.0f} FPS); перший кадр через {st['t_first'] if st['t_first'] is not None else '—'} с")
+    if st["colors"]:
+        cov = [c[0] for c in st["colors"]]; ncol = max(c[1] for c in st["colors"])
+        print(f"Заповнення екрана: від {min(cov)}% до {max(cov)}% непорожніх пікселів; різних кольорів до {ncol}")
+    probs = []
+    if st["err"]: probs.append("помилка: " + st["err"])
+    if f == 0 and not st["err"]: probs.append("ЖОДНОГО кадру — гра зависає в першому кадрі (нескінченний або дуже важкий цикл малювання)")
+    elif fps < 15 and not st["err"]: probs.append(f"дуже повільно ({fps:.0f} FPS) — малювання надто важке (наприклад, по пікселю/лінії на кожен рядок)")
+    if st["colors"] and max(c[0] for c in st["colors"]) < 3: probs.append("екран майже весь чорний — нічого не видно")
+    if st["colors"] and len({c[2] for c in st["colors"]}) == 1 and f > 20: probs.append("картинка не змінюється, хоча «гравець» натискав клавіші")
+    probs += step_checks()
+    print("ПРОБЛЕМА: " + "; ".join(probs) if probs else "OK: гра малює кадри, щось видно, реагує на клавіші")
+    sys.stdout.flush(); os._exit(1 if probs else 0)
+signal.signal(signal.SIGALRM, report); signal.setitimer(signal.ITIMER_REAL, secs)
+sys.argv = [path]
+try:
+    os.chdir(os.path.dirname(path))
+    runpy.run_path(path, run_name="__main__")
+except SystemExit:
+    pass
+except Exception:
+    st["err"] = traceback.format_exc().strip().splitlines()[-1]
+    print(traceback.format_exc()[-1500:])
+report()

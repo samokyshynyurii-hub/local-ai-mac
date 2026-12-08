@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Models · Local AI</title>
+<style>
+:root{--bg:#171717;--card:#212121;--card2:#2a2a2a;--line:#2e2e2e;--text:#ececec;--mut:#9a9a9a;--acc:#8b8bff;--ok:#4caf7d;--bad:#e5534b;--warn:#d4a72c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,system-ui,sans-serif;display:flex;height:100vh}
+nav{width:200px;flex:none;border-right:1px solid var(--line);padding:16px 10px;display:flex;flex-direction:column;gap:4px}
+nav h1{font-size:15px;margin:0 8px 12px;color:var(--mut);font-weight:600}
+nav button{all:unset;cursor:pointer;padding:8px 10px;border-radius:9px;display:flex;gap:9px;align-items:center;font-size:14px}
+nav button:hover{background:var(--card)}
+nav button.on{background:#2b2b45;color:#c9c9ff}
+nav .foot{margin-top:auto;color:var(--mut);font-size:12px;padding:0 8px}
+main{flex:1;overflow:auto;padding:18px 22px 40px}
+h2{font-size:20px;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 16px}
+.mem{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:16px}
+.bar{height:14px;border-radius:7px;background:#333;overflow:hidden;display:flex;margin:8px 0 6px}
+.bar span{height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:12px;color:var(--mut);font-size:12px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.card{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
+.card .name{font-weight:600;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card .meta{color:var(--mut);font-size:12.5px}
+.card .role{font-size:13px;color:#cfcfcf}
+.acts{display:flex;gap:6px;grid-row:span 3;align-self:center}
+button.b{background:#2f2f4a;border:0;color:#fff;border-radius:8px;padding:7px 11px;font:600 12.5px -apple-system,system-ui;cursor:pointer;white-space:nowrap}
+button.b:hover{filter:brightness(1.2)}
+button.ghost{background:#333}button.bad{background:#5a2626}
+button:disabled{opacity:.5;cursor:default}
+.pill{font-size:11.5px;padding:1px 8px;border-radius:999px;background:#333;font-weight:500;color:#ddd}
+.pill.live{background:#24452f;color:#b9f0cc}.pill.core{background:#2d3f55;color:#cde2ff}
+.pill.ok{background:#24452f;color:#b9f0cc}.pill.tight{background:#4a3f1f;color:#f3dc9a}.pill.no{background:#5a2626;color:#ffc9c6}
+.search{display:flex;gap:8px;margin-bottom:14px}
+input{background:#111;border:1px solid #3a3a3a;color:var(--text);border-radius:9px;padding:9px 11px;font:14px -apple-system,system-ui;flex:1}
+.res{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.res:hover{background:#262626}
+.res .top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.res b{font-size:15px}
+.res p{margin:4px 0 6px;color:#cfcfcf;font-size:13px}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.tags{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.tag{display:grid;grid-template-columns:1fr 130px 70px 110px auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #262626;font-size:13px}
+.tag .t{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+.prog{height:6px;background:#333;border-radius:3px;overflow:hidden;margin-top:6px}
+.prog span{display:block;height:100%;background:var(--acc)}
+.box{background:var(--card);border-radius:12px;padding:14px;margin-bottom:12px}
+.copy{display:flex;gap:8px;align-items:center;margin:6px 0}
+.copy code{flex:1;background:#111;border:1px solid #333;border-radius:8px;padding:8px 10px;font:13px ui-monospace,Menlo,monospace}
+select{background:#111;color:var(--text);border:1px solid #3a3a3a;border-radius:8px;padding:7px}
+.mut{color:var(--mut)}.err{color:var(--bad)}
+.hint{color:var(--mut);font-size:12.5px;margin-top:6px}
+
+.sw{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.toggle{position:relative;width:44px;height:26px;flex:none;cursor:pointer}
+.toggle input{display:none}
+.toggle span{position:absolute;inset:0;background:#444;border-radius:13px;transition:.2s}
+.toggle span:after{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.toggle input:checked+span{background:var(--ok)}
+.toggle input:checked+span:after{transform:translateX(18px)}
+.qr{background:#fff;border-radius:10px;padding:6px;width:180px;height:180px;flex:none}
+.cols{display:flex;gap:16px;align-items:flex-start;margin-top:10px;flex-wrap:wrap}
+</style></head><body>
+<nav>
+  <h1>Local AI</h1>
+  <button data-tab="local" class="on">💾 <span data-t="Мої моделі|My models"></span></button>
+  <button data-tab="find">🔎 <span data-t="Знайти нові|Find new"></span></button>
+  <button data-tab="server">🔌 <span data-t="Сервер для програм|Server for apps"></span></button>
+  <button data-tab="link">🔗 <span data-t="З'єднання|Connections"></span></button>
+  <div class="foot" id="foot"></div>
+</nav>
+<main>
+  <section id="local">
+    <h2 data-t="Мої моделі|My models"></h2>
+    <p class="sub" data-t="Що встановлено і що зараз займає пам'ять. Моделі завантажуються в пам'ять самі, коли потрібні, і вивантажуються через 10 хв простою.|What is installed and what is in memory now. Models load when needed and unload after 10 min idle."></p>
+    <div class="mem" id="mem"></div>
+    <div id="pullsBox"></div>
+    <div id="list"></div>
+  </section>
+  <section id="find" hidden>
+    <h2 data-t="Знайти нові моделі|Find new models"></h2>
+    <p class="sub" data-t="Бібліотека Ollama. Відкрийте модель — побачите розміри й чи поміститься вона у вашу пам'ять.|The Ollama library. Open a model to see sizes and whether it fits your memory."></p>
+    <div class="search"><input id="q" placeholder="gemma, qwen, llama, mistral, deepseek…"><button class="b" id="go" data-t="Шукати|Search"></button></div>
+    <div id="results"></div>
+  </section>
+  <section id="server" hidden>
+    <h2 data-t="Сервер для інших програм|Server for other apps"></h2>
+    <p class="sub" data-t="Ваші моделі можуть працювати й в інших програмах на цьому Mac: Claude Code, Pi, VS Code, OpenCode… Доступно лише з цього комп'ютера.|Your models can power other apps on this Mac: Claude Code, Pi, VS Code, OpenCode… Only reachable from this computer."></p>
+    <div class="box">
+      <b data-t="Адреси|Addresses"></b>
+      <div class="hint" data-t="OpenAI-сумісна (більшість програм):|OpenAI-compatible (most apps):"></div>
+      <div class="copy"><code id="u-openai"></code><button class="b ghost" data-copy="u-openai">⧉</button></div>
+      <div class="hint" data-t="Anthropic-сумісна (Claude Code):|Anthropic-compatible (Claude Code):"></div>
+      <div class="copy"><code id="u-anth"></code><button class="b ghost" data-copy="u-anth">⧉</button></div>
+      <div class="hint" data-t="Ключ API, якщо програма просить: будь-який текст, напр. ollama|API key if asked: any text, e.g. ollama"></div>
+    </div>
+    <div class="box">
+      <b data-t="🖥 Claude Code на локальній моделі|🖥 Claude Code on a local model"></b>
+      <div class="hint" data-t="Відкриває Термінал із Claude Code, який «думає» вашою моделлю: без інтернету й без витрати ліміту. Ваш звичайний Claude не змінюється. Модель 9–12B слабша за Claude і відповідає повільніше (Claude Code передає довгі інструкції) — для дрібних завдань.|Opens Terminal with Claude Code thinking with your model: offline, no usage limits. Your normal Claude is unchanged. A 9–12B model is weaker than Claude and slower — good for small tasks."></div>
+      <div class="copy"><select id="cm"></select><button class="b" id="cl" data-t="Відкрити Claude Code|Open Claude Code"></button></div>
+      <div class="err" id="clErr"></div>
+    </div>
+  </section>
+  <section id="link" hidden>
+    <h2 data-t="З'єднання|Connections"></h2>
+    <p class="sub" data-t="Користуйтесь Local AI з телефону чи іншого комп'ютера, діліться моделями між Mac. Усе вимкнено, доки ви не ввімкнете, і працює лише з ключем доступу.|Use Local AI from your phone or another computer and share models between Macs. Everything is off until you turn it on, and works only with the access key."></p>
+    <div id="linkBox"></div>
+  </section>
+</main>
+<script>
+const EN = new URLSearchParams(location.search).get('lang') === 'en';
+const T = (uk, en) => EN ? en : uk;
+document.querySelectorAll('[data-t]').forEach(e => { const [u, en] = e.dataset.t.split('|'); e.textContent = T(u, en); });
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const api = (p) => fetch(p, {cache: 'no-store'}).then(r => r.json());
+const post = (p, d) => fetch(p, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-LAI': '1'}, body: JSON.stringify(d)}).then(r => r.json());
+const FIT = {ok: T('✓ поміститься', '✓ fits'), tight: T('⚠ тісно', '⚠ tight'), no: T('✕ завелика', '✕ too big'), '?': '?'};
+const FIT_TIP = {ok: T('Поміститься разом з іншими програмами', 'Fits alongside other apps'),
+  tight: T('Поміститься, але інші моделі доведеться вивантажувати, можливі гальма', 'Fits, but other models get unloaded; may be slow'),
+  no: T('Не поміститься в пам\'ять цього Mac — буде дуже повільно або не запуститься', 'Will not fit this Mac\'s memory')};
+
+// ── вкладки ──
+let tab = location.hash.slice(1) || 'local';
+function show(t) {
+  tab = t; location.hash = t;
+  document.querySelectorAll('nav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  document.querySelectorAll('main section').forEach(s => s.hidden = s.id !== t);
+  if (t === 'server') loadServer();
+  if (t === 'link') loadLink(true);
+  if (t === 'find' && !document.getElementById('results').innerHTML) doSearch();
+}
+document.querySelectorAll('nav [data-tab]').forEach(b => b.onclick = () => show(b.dataset.tab));
+
+// ── мої моделі ──
+function ago(iso) {
+  if (!iso) return '';
+  const d = (new Date(iso) - Date.now()) / 60000;
+  return d > 0 ? T(`вивантажиться через ${Math.ceil(d)} хв`, `unloads in ${Math.ceil(d)} min`) : '';
+}
+async function loadLocal() {
+  let s;
+  try { s = await api('/api/local'); } catch (e) { return; }
+  if (s.error) { document.getElementById('list').innerHTML = `<div class="err">${T('Ollama не відповідає', 'Ollama is not responding')}: ${esc(s.error)}</div>`; return; }
+  const m = s.memory, tot = m.total_gb;
+  const live = s.models.filter(x => x.loaded), lv = live.reduce((a, x) => a + x.vram_gb, 0);
+  const cu = 0, drawing = s.comfy && s.comfy.busy;
+  const usedPct = m.free_pct != null ? 100 - m.free_pct : null;
+  const other = usedPct != null ? Math.max(0, usedPct / 100 * tot - lv - cu) : 0;
+  const pct = x => (x / tot * 100).toFixed(1) + '%';
+  document.getElementById('mem').innerHTML = `<div style="display:flex;justify-content:space-between"><b>${T('Пам\'ять Mac', 'Mac memory')}: ${tot} ${T('ГБ', 'GB')}</b>
+    <span class="mut">${usedPct != null ? T('зайнято', 'used') + ' ~' + usedPct + '%' : ''}${m.swap_gb > 1 ? ' · swap ' + m.swap_gb + T(' ГБ', ' GB') : ''}</span></div>
+    <div class="bar"><span style="width:${pct(lv)};background:#8b8bff" title="${T('Моделі', 'Models')}"></span><span style="width:${pct(cu)};background:#e58bd8" title="ComfyUI"></span><span style="width:${pct(other)};background:#666" title="${T('Інші програми', 'Other apps')}"></span></div>
+    <div class="legend"><span><i style="background:#8b8bff"></i>${T('Мовні моделі', 'Language models')}: ${lv.toFixed(1)} ${T('ГБ', 'GB')}${live.length ? ' (' + live.map(x => esc(x.name)).join(', ') + ')' : ''}</span>
+    ${drawing ? `<span>🎨 ${T('зараз малює (FLUX займає ще ~6–13 ГБ)', 'drawing now (FLUX uses ~6–13 GB more)')}</span>` : ''}
+    <span><i style="background:#666"></i>${T('macOS та інші програми', 'macOS and other apps')}</span></div>`;
+  document.getElementById('foot').textContent = live.length ? T('У пам\'яті: ', 'In memory: ') + live.map(x => x.name).join(', ') : T('Жодна модель не завантажена', 'No model loaded');
+  document.getElementById('list').innerHTML = s.models.map(x => `<div class="card">
+      <div class="name">${esc(x.name)} ${x.loaded ? `<span class="pill live">● ${T('у пам\'яті', 'in memory')} · ${x.vram_gb} ${T('ГБ', 'GB')}</span>` : ''} ${x.core ? `<span class="pill core">${T('потрібна Local AI', 'used by Local AI')}</span>` : ''}</div>
+      <div class="acts">${x.loaded ? `<button class="b ghost" data-eject="${esc(x.name)}" title="${T('Звільнити пам\'ять — модель завантажиться знову, коли знадобиться', 'Free memory — the model reloads when needed')}">⏏ ${T('Вивантажити', 'Eject')}</button>` : ''}
+        <button class="b bad" data-del="${esc(x.name)}" title="${T('Видалити з диска', 'Delete from disk')}">🗑</button></div>
+      ${x.role ? `<div class="role">${esc(EN ? x.role_en : x.role)}</div>` : ''}
+      <div class="meta">${x.size_gb} ${T('ГБ на диску', 'GB on disk')}${x.params ? ' · ' + esc(x.params) : ''}${x.quant ? ' · ' + esc(x.quant) : ''}${x.family ? ' · ' + esc(x.family) : ''}${x.loaded ? ' · ' + ago(x.expires) : ''}</div>
+    </div>`).join('');
+  document.querySelectorAll('[data-eject]').forEach(b => b.onclick = async () => { b.disabled = true; await post('/api/eject', {name: b.dataset.eject}); loadLocal(); });
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    const n = b.dataset.del;
+    if (!confirm(T(`Видалити ${n} з диска?`, `Delete ${n} from disk?`))) return;
+    let r = await post('/api/delete', {name: n});
+    if (r.confirm && confirm(r.error)) r = await post('/api/delete', {name: n, force: true});
+    else if (!r.ok && r.error && !r.confirm) alert(r.error);
+    loadLocal();
+  });
+}
+
+// ── завантаження ──
+async function loadPulls() {
+  const p = (await api('/api/pulls')).pulls || {};
+  const items = Object.entries(p).filter(([, v]) => !v.done || Date.now() / 1000 - v.ts < 3600);
+  document.getElementById('pullsBox').innerHTML = items.map(([n, v]) => {
+    const pc = v.total ? Math.round(v.completed / v.total * 100) : 0;
+    const st = v.error ? `<span class="err">${esc(v.error)}</span>` : v.status === 'success' ? '✅ ' + T('завантажено', 'downloaded')
+      : esc(v.status) + (v.total ? ` · ${(v.completed / 1e9).toFixed(1)} / ${(v.total / 1e9).toFixed(1)} ${T('ГБ', 'GB')} · ${pc}%` : '');
+    return `<div class="box"><b>⬇️ ${esc(n)}</b> <span class="mut">${st}</span>${!v.done ? `<div class="prog"><span style="width:${pc}%"></span></div>` : ''}</div>`;
+  }).join('');
+  return items.some(([, v]) => !v.done);
+}
+
+// ── пошук ──
+async function doSearch() {
+  const q = document.getElementById('q').value.trim();
+  const box = document.getElementById('results');
+  box.innerHTML = `<div class="mut">${T('Шукаю на ollama.com…', 'Searching ollama.com…')}</div>`;
+  const r = await api('/api/search?q=' + encodeURIComponent(q));
+  if (r.error) { box.innerHTML = `<div class="err">${T('Немає зв\'язку з ollama.com', 'Cannot reach ollama.com')}</div>`; return; }
+  box.innerHTML = r.results.filter(x => !x.cloud_only).map(x => `<div class="res" data-name="${esc(x.name)}">
+    <div class="top"><b>${esc(x.name)}</b><span class="mut">${x.pulls ? (x.pulls / 1e6 >= 1 ? (x.pulls / 1e6).toFixed(1) + 'M' : Math.round(x.pulls / 1e3) + 'K') + T(' завантажень', ' pulls') : ''}${x.updated ? ' · ' + esc(x.updated) : ''}</span></div>
+    <p>${esc(x.desc)}</p>
+    <div class="chips">${x.caps.map(c => `<span class="pill">${esc(c)}</span>`).join('')}${x.sizes.map(c => `<span class="pill core">${esc(c)}</span>`).join('')}</div>
+    <div class="tags" hidden></div></div>`).join('') || `<div class="mut">${T('Нічого не знайдено', 'Nothing found')}</div>`;
+  box.querySelectorAll('.res').forEach(el => el.onclick = async (ev) => {
+    if (ev.target.closest('.tags')) return;
+    const t = el.querySelector('.tags');
+    if (!t.hidden) { t.hidden = true; return; }
+    t.hidden = false; t.innerHTML = `<div class="mut">${T('Завантажую розміри…', 'Loading sizes…')}</div>`;
+    const r = await api('/api/tags?name=' + encodeURIComponent(el.dataset.name));
+    t.innerHTML = (r.tags || []).map(g => `<div class="tag"><span class="t">${esc(g.tag)}</span><span class="mut">${esc(g.size)}</span><span class="mut">${esc(g.ctx)}</span>
+      <span class="pill ${g.fit}" title="${FIT_TIP[g.fit] || ''}">${FIT[g.fit]}</span><button class="b" data-pull="${esc(g.tag)}" ${g.fit === 'no' ? 'title="' + FIT_TIP.no + '"' : ''}>⬇️ ${T('Завантажити', 'Download')}</button></div>`).join('')
+      || `<div class="mut">${T('Немає локальних версій (лише хмарна)', 'No local versions (cloud only)')}</div>`;
+    t.querySelectorAll('[data-pull]').forEach(b => b.onclick = async (e) => {
+      e.stopPropagation();
+      const n = b.dataset.pull;
+      if (b.closest('.tag').querySelector('.pill.no') && !confirm(T('Ця модель завелика для пам\'яті цього Mac. Все одно завантажити?', 'This model is too big for this Mac. Download anyway?'))) return;
+      b.disabled = true; b.textContent = T('Завантажується…', 'Downloading…');
+      await post('/api/pull', {name: n}); show('local'); tick();
+    });
+  });
+}
+document.getElementById('go').onclick = doSearch;
+document.getElementById('q').onkeydown = e => { if (e.key === 'Enter') doSearch(); };
+
+// ── сервер ──
+async function loadServer() {
+  const s = await api('/api/server');
+  document.getElementById('u-openai').textContent = s.openai;
+  document.getElementById('u-anth').textContent = s.anthropic;
+  document.getElementById('cm').innerHTML = (s.models || []).map(m => `<option ${m === 'qwen3.5:9b-pi' ? 'selected' : ''}>${esc(m)}</option>`).join('');
+  document.getElementById('cl').disabled = !s.claude_installed;
+  document.getElementById('clErr').textContent = s.claude_installed ? '' : T('Claude Code не встановлено на цьому Mac.', 'Claude Code is not installed.');
+}
+document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent); b.textContent = '✓'; setTimeout(() => b.textContent = '⧉', 1200); });
+document.getElementById('cl').onclick = async () => {
+  const r = await post('/api/claude_local', {name: document.getElementById('cm').value});
+  document.getElementById('clErr').textContent = r.ok ? '' : r.error;
+};
+
+
+// ── 🔗 З'єднання ──
+let linkSig = '';
+async function loadLink(force) {
+  const s = await api('/api/link');
+  const box = document.getElementById('linkBox');
+  const typing = document.activeElement && document.activeElement.tagName === 'INPUT' && box.contains(document.activeElement);
+  const sig = JSON.stringify(s);
+  if (!force && (sig === linkSig || typing)) return;
+  linkSig = sig;
+  const a = s.addr, ips = a.lan.concat(a.tailscale);
+  const chatUrls = ips.map(ip => `http://${ip}:8765`), apiUrls = ips.map(ip => `http://${ip}:8766`);
+  const qrUrl = chatUrls.length ? chatUrls[0] + '/__link/login?k=' + encodeURIComponent(s.key) : '';
+  const tsUrl = a.tailscale.length ? `http://${a.tailscale[0]}:8765/__link/login?k=` + encodeURIComponent(s.key) : '';
+  const copyRow = (id, v) => `<div class="copy"><code id="${id}">${esc(v)}</code><button class="b ghost" data-copy="${id}">⧉</button></div>`;
+  box.innerHTML = `
+  <div class="box"><div class="sw"><div><b>📱 ${T('Чат з телефону чи іншого комп\'ютера', 'Chat from a phone or another computer')}</b>
+    <div class="hint">${T('Відкрийте камеру телефону й наведіть на QR-код — Local AI відкриється в браузері (телефон має бути в тій самій Wi-Fi). Порада: у Safari «Поділитися → На початковий екран» — буде як програма.', 'Point your phone camera at the QR code — Local AI opens in the browser (same Wi-Fi). Tip: Safari → Share → Add to Home Screen.')}</div></div>
+    <label class="toggle"><input type="checkbox" id="swChat" ${s.chat ? 'checked' : ''}><span></span></label></div>
+    ${s.chat ? `<div class="cols">${qrUrl ? `<img class="qr" src="/api/link/qr?t=${encodeURIComponent(qrUrl)}" alt="QR">` : ''}
+      <div style="flex:1;min-width:240px"><div class="hint">${T('Адреса в домашній мережі:', 'Address on home network:')}</div>${chatUrls.length ? copyRow('lk-chat', chatUrls[0]) : `<div class="err">${T('Mac не підключений до мережі', 'Mac is not on a network')}</div>`}
+      ${tsUrl ? `<div class="hint">${T('Звідусіль (Tailscale):', 'From anywhere (Tailscale):')}</div>${copyRow('lk-ts', 'http://' + a.tailscale[0] + ':8765')}` : ''}
+      <div class="hint">${T('⚠️ Хто має ключ, той бачить усі ваші чати й може користуватися всіма режимами (зокрема керуванням ПК). Голосовий ввід у браузері телефону може не працювати (браузер дозволяє мікрофон лише на https).', '⚠️ Anyone with the key sees all your chats and can use every mode (including computer control). Voice input may not work in the phone browser (mic needs https).')}</div></div></div>` : ''}
+  </div>
+  <div class="box"><div class="sw"><div><b>🔌 ${T('Мої моделі для інших', 'My models for others')}</b>
+    <div class="hint">${T('Інший комп\'ютер (його Local AI, Claude Code, VS Code, будь-яка програма з OpenAI API) користується моделями цього Mac. Лише чат і відповіді — завантажувати чи видаляти моделі ззовні не можна.', 'Another computer (its Local AI, Claude Code, VS Code, any OpenAI-API app) uses this Mac\'s models. Chat only — nobody can download or delete models remotely.')}</div></div>
+    <label class="toggle"><input type="checkbox" id="swApi" ${s.api ? 'checked' : ''}><span></span></label></div>
+    ${s.api ? `<div style="margin-top:10px"><div class="hint">${T('Адреса (OpenAI-сумісна — додайте /v1):', 'Address (OpenAI-compatible — add /v1):')}</div>${apiUrls.length ? copyRow('lk-api', apiUrls[0]) : ''}
+      ${a.tailscale.length ? `<div class="hint">Tailscale:</div>${copyRow('lk-api-ts', 'http://' + a.tailscale[0] + ':8766')}` : ''}</div>` : ''}
+  </div>
+  <div class="box"><b>🔑 ${T('Ключ доступу', 'Access key')}</b>
+    <div class="hint">${T('Потрібен для обох з\'єднань. Нікому не показуйте. Новий ключ — і всі старі входи (телефони, інші Mac) перестануть працювати.', 'Needed for both connections. Keep it secret. A new key signs out every phone and Mac.')}</div>
+    ${copyRow('lk-key', s.key)}<button class="b ghost" id="newKey">↻ ${T('Створити новий ключ', 'New key')}</button></div>
+  <div class="box"><b>🖥 ${T('Моделі з іншого Mac', 'Models from another Mac')}</b>
+    <div class="hint">${T('На тому Mac у Local AI → «Моделі» → «З\'єднання» увімкніть «Мої моделі для інших» і візьміть звідти адресу й ключ. Його моделі з\'являться тут у списку моделей з позначкою-назвою (напр. «studio.gemma4…»).', 'On that Mac enable «My models for others» and copy its address and key. Its models appear here with a name prefix (e.g. «studio.gemma4…»).')}</div>
+    ${(s.remotes || []).map(r => `<div class="card" style="margin-top:8px"><div class="name">${esc(r.name || 'mac')} <span class="pill ${r.online ? 'ok' : 'no'}">${r.online ? T('● на зв\'язку', '● online') + ' · ' + r.models + T(' моделей', ' models') : T('немає зв\'язку', 'offline')}</span></div>
+      <div class="acts"><button class="b bad" data-rm="${esc(r.url)}">${T('Відключити', 'Remove')}</button></div><div class="meta">${esc(r.url)}</div></div>`).join('')}
+    <div class="copy" style="margin-top:10px"><input id="rUrl" placeholder="${T('адреса: 192.168.1.20 або http://…:8766', 'address: 192.168.1.20 or http://…:8766')}"><input id="rName" style="max-width:140px" placeholder="${T('назва (напр. studio)', 'name (e.g. studio)')}"></div>
+    <div class="copy"><input id="rKey" type="password" placeholder="${T('ключ доступу того Mac', 'that Mac\'s access key')}"><button class="b" id="rAdd">${T('Підключити', 'Connect')}</button></div>
+    <div class="err" id="rErr"></div></div>
+  <div class="box"><b>🌍 ${T('Звідусіль, не лише вдома (Tailscale)', 'From anywhere (Tailscale)')}</b>
+    <div class="hint">${a.tailscale.length ? '✅ ' + T('Tailscale працює — адреси «Tailscale» вище діють звідусіль, де є інтернет, і трафік зашифровано.', 'Tailscale is on — the Tailscale addresses above work from anywhere, encrypted.')
+      : T('Безкоштовна програма Tailscale з\'єднує ваші пристрої в приватну зашифровану мережу. 1) Встановіть Tailscale на цей Mac і на телефон/інший комп\'ютер (tailscale.com/download), увійдіть одним акаунтом. 2) Поверніться сюди — з\'являться адреси «Tailscale», які працюють звідусіль.', 'Free Tailscale links your devices in a private encrypted network. 1) Install Tailscale on this Mac and your phone/computer (tailscale.com/download), sign in with one account. 2) Come back — Tailscale addresses appear that work from anywhere.')}
+    ${!a.tailscale.length && a.tailscale_app ? '<br>' + T('Tailscale встановлено, але не підключено — відкрийте його й увійдіть.', 'Tailscale is installed but not connected — open it and sign in.') : ''}</div></div>`;
+  box.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent); b.textContent = '✓'; setTimeout(() => b.textContent = '⧉', 1200); });
+  const sw = (id, k) => { const el = document.getElementById(id); el.onchange = async () => { el.disabled = true; await post('/api/link/set', {[k]: el.checked}); setTimeout(() => loadLink(true), 900); }; };
+  sw('swChat', 'chat'); sw('swApi', 'api');
+  document.getElementById('newKey').onclick = async () => { if (!confirm(T('Створити новий ключ? Усі підключені телефони й Mac доведеться підключити заново.', 'Create a new key? All phones and Macs must reconnect.'))) return; await post('/api/link/newkey', {}); loadLink(true); };
+  document.getElementById('rAdd').onclick = async () => {
+    const b = document.getElementById('rAdd'); b.disabled = true; b.textContent = T('Перевіряю…', 'Checking…');
+    const r = await post('/api/link/remote_add', {url: document.getElementById('rUrl').value, key: document.getElementById('rKey').value, name: document.getElementById('rName').value});
+    document.getElementById('rErr').textContent = r.ok ? '' : r.error;
+    if (r.ok) { document.activeElement.blur(); loadLink(true); } else { b.disabled = false; b.textContent = T('Підключити', 'Connect'); }
+  };
+  box.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { await post('/api/link/remote_remove', {url: b.dataset.rm}); loadLink(true); });
+}
+
+let timer;
+async function tick() {
+  clearTimeout(timer);
+  const busy = await loadPulls().catch(() => false);
+  if (tab === 'local') await loadLocal();
+  if (tab === 'link') await loadLink().catch(() => {});
+  timer = setTimeout(tick, busy ? 1500 : 5000);
+}
+show(tab); tick();
+</script>
+</body></html>

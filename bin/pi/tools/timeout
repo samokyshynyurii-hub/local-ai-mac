@@ -1,0 +1,13 @@
+#!/bin/zsh
+# Заміна GNU timeout для macOS (моделі звикли до нього): timeout [-s SIG] [-k T] [--foreground] ТРИВАЛІСТЬ КОМАНДА...
+# Після спливання часу повертає 124, як GNU timeout.
+while [[ "$1" == -* ]]; do
+  case "$1" in -s|-k|--signal|--kill-after) shift 2;; *) shift;; esac
+done
+d="$1"; shift
+case "$d" in *m) d=$(( ${d%m} * 60 ));; *h) d=$(( ${d%h} * 3600 ));; *s) d=${d%s};; esac
+d=${d%%.*}; [[ -z "$d" || "$d" -lt 1 ]] && d=1
+perl -e 'alarm shift; exec @ARGV or exit 127' "$d" "$@"
+rc=$?
+[[ $rc -eq 142 ]] && exit 124
+exit $rc

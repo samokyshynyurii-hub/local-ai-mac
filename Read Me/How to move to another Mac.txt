@@ -1,0 +1,19 @@
+LOCAL AI — HOW TO MOVE TO ANOTHER MAC
+=====================================
+
+Requires: Apple Silicon Mac (M1 or newer), macOS 13+, 16 GB RAM, ~50 GB free disk space.
+
+1. Copy the whole "Local AI" folder into the HOME folder of the other Mac
+   (Finder → Go → Home — where Documents and Downloads are). An external drive works best.
+2. Open "Local AI.app" inside it. On first launch it fixes its paths and creates a "Local AI" Desktop shortcut.
+3. If macOS says the app can't be opened: right-click "Local AI.app" → Open → Open.
+   If that doesn't help, run in Terminal:
+       xattr -dr com.apple.quarantine ~/Local\ AI
+
+⚠️ PERSONAL DATA
+Your chats, memories, files, statistics, Telegram history and connection keys are copied too.
+If you give the copy to someone else, run on THAT copy (with Local AI closed):
+    Local AI/Read Me/Delete personal data.command
+Models, settings and all features stay.
+
+Or install from scratch on the new Mac: see README.md (./install.sh).
