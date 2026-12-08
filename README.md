@@ -15,6 +15,16 @@ The interface is in English and Ukrainian (one button to switch).
   <img src="docs/screenshots/help.jpg" width="70%" alt="Built-in help with a cheat sheet of what to type">
 </p>
 
+## For businesses
+
+**Want an AI assistant for your store — without sending customer data to someone else's cloud?**
+I set up assistants like this one around your data and your workflow: answers from your own documents and
+price lists, reading photos and PDFs (invoices, labels, receipts), product images, and a Telegram bot that
+replies for you. It runs on a regular Mac — no servers, no monthly API bills.
+
+👉 [Email me](mailto:samokyshyn.yurii@gmail.com) · [More of my work](https://github.com/samokyshynyurii-hub) ·
+I also build [shipping automation](https://github.com/samokyshynyurii-hub/shipbot-demo) for online stores.
+
 ## What it can do
 
 | | Feature | Model |
