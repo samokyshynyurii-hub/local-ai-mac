@@ -28,7 +28,7 @@ CODE_WORDS = [
     # мови / інструменти
     "python", "javascript", "typescript", "java", "c++", "c#", "golang", "rust", "php",
     "swift", "kotlin", "bash", "zsh", "react", "node", "django", "flask", "docker",
-    "git ", "npm", "pip ", "1c", "vba", "excel формул",
+    "git ", "npm", "pip ", "1c", "vba", "excel формул", "mysql", "postgres", "sqlite",
 ]
 
 EDIT_WORDS = [
@@ -177,6 +177,26 @@ CODE_PATTERNS = [
     r"Traceback \(most recent call last\)", r"\bSELECT\b.+\bFROM\b",
 ]
 
+# Короткі англійські слова, що часто трапляються всередині звичайних слів (cAPItal, tRUST, REACTion, SWIFTly) —
+# для них потрібна межа слова з обох боків
+WHOLE_CODE_WORDS = {"api", "rust", "react", "swift", "node", "java", "sql", "css", "html", "json", "npm", "php", "vba", "bash", "zsh"}
+_CODE_WORD_CACHE = {}
+
+
+def _code_word_re(w):
+    """Англійське слово шукаємо з початку слова (debug → debugging), короткі неоднозначні — цілим словом;
+    кирилиця лишається пошуком підрядка (корені: «функці», «програм»)."""
+    r = _CODE_WORD_CACHE.get(w)
+    if r is None:
+        if re.fullmatch(r"[a-z0-9+# ]+", w):
+            core = re.escape(w.strip())
+            tail = r"(?![a-z])" if w.strip() in WHOLE_CODE_WORDS else ""
+            r = re.compile(r"(?<![a-z])" + core + tail + (r"\s" if w.endswith(" ") else ""))
+        else:
+            r = re.compile(re.escape(w))
+        _CODE_WORD_CACHE[w] = r
+    return r
+
 
 
 def _lang():
@@ -276,7 +296,7 @@ class Pipe:
 
     def _is_code(self, text):
         t = text.lower()
-        if any(w in t for w in CODE_WORDS):
+        if any(_code_word_re(w).search(t) for w in CODE_WORDS):
             return True
         return any(re.search(p, text, re.IGNORECASE | re.DOTALL) for p in CODE_PATTERNS)
 

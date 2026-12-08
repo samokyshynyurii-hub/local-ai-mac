@@ -65,7 +65,8 @@ def free_ollama(max_wait=60):
 
 def pi_running():
     try:
-        pid = int(open(PI_FLAG).read().split()[0])
+        with open(PI_FLAG) as f:
+            pid = int(f.read().split()[0])
         os.kill(pid, 0)  # процес ще живий?
         return True
     except Exception:

@@ -113,6 +113,34 @@ Everything is off by default and works only with your access key.
 Models are downloaded from their authors' pages (Hugging Face, ollama.com) and are not stored in this repository.
 Each model has its own license — check the model page before using results commercially.
 
+## How it works
+
+Everything is glued together by one router ([`router/auto_router.py`](router/auto_router.py)), which Open WebUI
+loads as a «function» and shows as the **Auto** model. For every message it decides who should answer:
+
+```
+message ──► «do it yourself», «make a game» ──► Pi agent in a sandbox (big tasks: Gemma plans, Pi builds step by step)
+        ├─► «open Chrome and…» ─────────► UI-TARS computer control
+        ├─► «remove background», «upscale» ──► BiRefNet / Real-ESRGAN (ComfyUI)
+        ├─► «draw…», «replace the sky…» ──► asks «fast or quality?» ──► FLUX.2 / FLUX.3 (ComfyUI)
+        ├─► unclear, but about a picture ─► a short Gemma call classifies the intent (JSON)
+        ├─► a photo with a question ─────► Gemma 4 (vision)
+        ├─► code words or code patterns ──► Qwen 3.5 (code)
+        └─► everything else ─────────────► Gemma 4 (chat, documents)
+```
+
+Cheap keyword and regex checks come first, so most messages are routed instantly; the model-based classifier
+runs only for the ambiguous ones.
+
+**Fitting into 16 GB.** A language model takes 7–10 GB and FLUX up to 13 GB, so they can never be in memory
+together. [`router/gpu_guard.py`](router/gpu_guard.py) is a small queue that the router and the Telegram bot
+share: while ComfyUI is drawing, nothing loads an Ollama model, and a watchdog unloads anything that slipped in;
+while the Pi agent is working, drawing waits until it finishes (a PID flag file that ignores dead processes);
+before drawing, Ollama models are unloaded and the router waits until Ollama reports that nothing is loaded.
+
+**Tests.** `python3 -m unittest discover -s tests -v` checks the routing decisions and the memory queue, with no
+dependencies to install.
+
 ## Layout
 
 ```
@@ -121,6 +149,7 @@ router/     the «brain» of the modes: Auto, Agent, Pi, drawing, computer contr
 bin/pi/     Pi agent settings and tools (sandbox, game checks, textures, sounds)
 setup/      Open WebUI settings template, FLUX.3 and UI-TARS helper scripts
 Read Me/    cheat sheet and handy commands
+tests/      unit tests for the router and the memory queue
 ```
 
 Code comments are mostly in Ukrainian; all user-facing text is available in English.
